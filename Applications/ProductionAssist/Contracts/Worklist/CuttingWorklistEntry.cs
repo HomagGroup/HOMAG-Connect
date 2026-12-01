@@ -14,7 +14,7 @@ namespace HomagConnect.ProductionAssist.Contracts.Worklist
     /// <example>
     /// { "type": "Cutting", "item": { "type": "Part", "id": "P-0001", "barcode": "4711000001", "quantity": 2 },
     /// "orderNumber": "10001234", "orderName": "Kitchen Miller", "jobId": "7d6d4f52-6a9c-4bd5-8e9b-0d7d58ec7d8c",
-    /// "patternId": "0b9f6c1e-52a8-4a3e-9d52-8d3b0c1f7a10", "patternIndex": 1, "cuttingState": "Started", "partSequence": "1.3",
+    /// "patternId": "0b9f6c1e-52a8-4a3e-9d52-8d3b0c1f7a10", "patternIndex": 0, "cuttingState": "Started", "partSequence": "1.3",
     /// "boardCode": "P2_Gold_Craft_Oak_19.0_2800_2070", "cuttingQuantity": 1, "cuttingQuantityTotal": 2, "stripName": "S1" }
     /// </example>
     public class CuttingWorklistEntry : WorklistEntry
@@ -44,16 +44,16 @@ namespace HomagConnect.ProductionAssist.Contracts.Worklist
         public Guid PatternId { get; set; }
 
         /// <summary>
-        /// Index of the pattern run (cycle) the part belongs to, starting at 1.
+        /// Index of the run (repetition) of the pattern the part belongs to, starting at 0.
         /// </summary>
-        /// <example>1</example>
+        /// <example>0</example>
         [JsonProperty(Order = 22)]
         [Required]
-        [Range(1, int.MaxValue)]
+        [Range(0, int.MaxValue)]
         public int PatternIndex { get; set; }
 
         /// <summary>
-        /// Cutting state of the part.
+        /// Cutting state of the part: <see cref="CuttingState.NotStarted" />, <see cref="CuttingState.Started" /> or <see cref="CuttingState.Finished" />.
         /// </summary>
         /// <example>Started</example>
         [JsonProperty(Order = 23)]

@@ -56,7 +56,7 @@ namespace HomagConnect.ProductionAssist.Contracts.Worklist
 
         /// <summary>
         /// Storage locations (shelves) the item is stored in. <see cref="StorageLocation.LocationId" /> contains the shelf id and
-        /// <see cref="StorageLocation.Name" /> the shelf name. Only provided for <see cref="Worklist.SortingMode.Remove" />.
+        /// <see cref="StorageLocation.Name" /> the shelf name, if available.
         /// </summary>
         /// <example>[ { "locationId": "A-01", "name": "Shelf A-01" } ]</example>
         [JsonProperty(Order = 24)]

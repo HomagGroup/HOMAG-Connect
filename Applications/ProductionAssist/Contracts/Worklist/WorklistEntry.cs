@@ -68,7 +68,8 @@ namespace HomagConnect.ProductionAssist.Contracts.Worklist
 
         /// <summary>
         /// Identifier of the last workstation where feedback was given for the item, or <c>null</c> if no feedback was given yet.
-        /// Use <see cref="IProductionAssistClient.GetWorkstations" /> to resolve the workstation name.
+        /// Use <see cref="IProductionAssistClient.GetWorkstations" /> to resolve the workstation name. The value may also identify
+        /// intelliDivide, which is not part of the workstation list.
         /// </summary>
         /// <example>6f9619ff-8b86-d011-b42d-00cf4fc964ff</example>
         [JsonProperty(Order = 6)]

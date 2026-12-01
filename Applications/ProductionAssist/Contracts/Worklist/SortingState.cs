@@ -11,9 +11,9 @@ namespace HomagConnect.ProductionAssist.Contracts.Worklist
     public enum SortingState
     {
         /// <summary>
-        /// Sorting of the item has not started yet.
+        /// The sorting state is not known, for example because a newer API version returns an additional value.
         /// </summary>
-        NotStarted,
+        Unknown,
 
         /// <summary>
         /// Part of the item quantity has been stored.
