@@ -63,6 +63,11 @@ namespace HomagConnect.Base.Contracts.Enumerations
         Sorting,
 
         /// <summary>
+        /// Pick Fittings
+        /// </summary>
+        PickFittings,
+
+        /// <summary>
         /// Mount Fittings
         /// </summary>
         MountFittings,
