@@ -152,6 +152,10 @@ public enum WorkstationType
     /// <summary>
     /// The workstation is a FeedbackCustom one
     /// </summary>
-    FeedbackIndividual
+    FeedbackIndividual,
+    /// <summary>
+    /// The workstation is a FeedbackPickingFittings one
+    /// </summary>
+    FeedbackPickingFittings
     #endregion
 }
