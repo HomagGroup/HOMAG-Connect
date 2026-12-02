@@ -147,6 +147,9 @@
   <data name="Packaging" xml:space="preserve">
     <value>Verpacken</value>
   </data>
+  <data name="PickFittings" xml:space="preserve">
+    <value>Kommissionierung</value>
+  </data>
   <data name="Preassembly" xml:space="preserve">
     <value>Vormontieren</value>
   </data>
