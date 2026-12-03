@@ -82,6 +82,13 @@ public class Address
     public string? AdditionalInfo { get; set; }
 
     /// <summary>
+    /// An optional phone number associated with this address. This can be used for delivery or contact purposes.
+    /// </summary>
+    [JsonProperty(Order = 7)]
+    [StringLength(100)]
+    public string? TelephoneNumber { get; set; }
+
+    /// <summary>
     /// Gets or set the id.
     /// </summary>
     public string? Id { get; set; }
