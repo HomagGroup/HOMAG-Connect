@@ -7,6 +7,7 @@ using HomagConnect.Base.TestBase.Attributes;
 using HomagConnect.ProductionAssist.Client;
 using HomagConnect.ProductionAssist.Contracts.Cutting.Enumerations;
 using HomagConnect.ProductionAssist.Contracts.Worklist;
+using HomagConnect.ProductionManager.Contracts.Orders;
 using HomagConnect.ProductionManager.Contracts.ProductionItems;
 using HomagConnect.ProductionManager.Contracts.Rework;
 
@@ -26,7 +27,12 @@ public class WorklistTests
         var jobId = Guid.NewGuid();
         WorklistEntry[] entries =
         [
-            new FeedbackWorklistEntry { Item = new Part { Id = "P1" }, OrderNumber = "10001234", OrderName = "Kitchen", RemainingQuantity = 1, ProducedQuantity = 1, QuantityOfReworks = 2 },
+            new FeedbackWorklistEntry
+            {
+                Item = new Part { Id = "P1" }, Order = new Order { OrderNumber = "10001234", OrderName = "Kitchen", Company = "Muster GmbH" }, RemainingQuantity = 1,
+                ProducedQuantity = 1, QuantityOfReworks = 2, AllChildrenCompleted = true,
+                Preconditions = new ProductionPreconditions { RequiresEdgebanding = true, StatusEdgebanding = ProductionStepState.InProduction }
+            },
             new SortingWorklistEntry
             {
                 Item = new AssemblyGroup { Id = "A1" }, SortingMode = SortingMode.Remove, Quantity = 1, QuantityTotal = 2, SortingState = SortingState.Placed,
@@ -50,8 +56,11 @@ public class WorklistTests
         json.ShouldContain("\"Nesting\"");
         var feedback = result[0].ShouldBeOfType<FeedbackWorklistEntry>();
         feedback.Item.ShouldBeOfType<Part>().Id.ShouldBe("P1");
-        feedback.OrderName.ShouldBe("Kitchen");
+        feedback.Order!.OrderName.ShouldBe("Kitchen");
+        feedback.Order.Company.ShouldBe("Muster GmbH");
         feedback.QuantityOfReworks.ShouldBe(2);
+        feedback.AllChildrenCompleted.ShouldBeTrue();
+        feedback.Preconditions!.StatusEdgebanding.ShouldBe(ProductionStepState.InProduction);
         var sorting = result[1].ShouldBeOfType<SortingWorklistEntry>();
         sorting.Item.ShouldBeOfType<AssemblyGroup>();
         sorting.SortingState.ShouldBe(SortingState.Placed);
@@ -69,14 +78,14 @@ public class WorklistTests
     [UnitTest("ProductionAssist")]
     public void Worklist_UnknownType_DeserializesCommonProperties()
     {
-        const string json = "[{\"type\":\"Packaging\",\"item\":{\"type\":\"Part\",\"id\":\"P1\"},\"orderNumber\":\"10001234\"}]";
+        const string json = "[{\"type\":\"Packaging\",\"item\":{\"type\":\"Part\",\"id\":\"P1\"},\"order\":{\"orderNumber\":\"10001234\"}}]";
 
         var entry = JsonConvert.DeserializeObject<WorklistEntry[]>(json, SerializerSettings.Default)!.Single();
 
         entry.GetType().ShouldBe(typeof(WorklistEntry));
         entry.Type.ShouldBe(WorklistEntryType.Unknown);
         entry.Item.ShouldBeOfType<Part>();
-        entry.OrderNumber.ShouldBe("10001234");
+        entry.Order!.OrderNumber.ShouldBe("10001234");
     }
 
     [TestMethod]

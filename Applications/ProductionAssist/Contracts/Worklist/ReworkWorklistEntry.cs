@@ -13,7 +13,7 @@ namespace HomagConnect.ProductionAssist.Contracts.Worklist
     /// </summary>
     /// <example>
     /// { "type": "Rework", "item": { "type": "Part", "id": "P-0001", "barcode": "4711000001", "quantity": 2 },
-    /// "orderNumber": "10001234", "orderName": "Kitchen Miller", "reworkId": "RW-2025-0001", "quantityOfReworks": 1,
+    /// "order": { "orderNumber": "10001234", "orderName": "Kitchen Miller" }, "reworkId": "RW-2025-0001", "quantityOfReworks": 1,
     /// "state": "Pending", "capturedAt": "2025-03-14T08:42:15+00:00", "category": "Edgebanding", "reason": "PartDamaged",
     /// "lastWorkstationGroup": "Edgebanding" }
     /// </example>

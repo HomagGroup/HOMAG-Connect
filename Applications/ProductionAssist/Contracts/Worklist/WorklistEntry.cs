@@ -1,3 +1,4 @@
+using HomagConnect.ProductionManager.Contracts.Orders;
 using HomagConnect.ProductionManager.Contracts.ProductionItems;
 
 using JsonSubTypes;
@@ -7,13 +8,13 @@ using Newtonsoft.Json;
 namespace HomagConnect.ProductionAssist.Contracts.Worklist
 {
     /// <summary>
-    /// Entry of the worklist of a productionAssist workstation. Contains the complete production item, a reference to
-    /// its order, and the workstation-specific values shown in the productionAssist workstation table.
+    /// Entry of the worklist of a productionAssist workstation. Contains the complete production item, its complete order,
+    /// and the workstation-specific values that can be shown in the productionAssist workstation table.
     /// The <see cref="Type" /> property determines the concrete entry type when deserializing.
     /// </summary>
     /// <example>
     /// { "type": "Feedback", "item": { "type": "Part", "id": "P-0001", "barcode": "4711000001", "quantity": 2 },
-    /// "orderNumber": "10001234", "orderName": "Kitchen Miller", "orderNumberExternal": "ERP-4711", "customerName": "Muster GmbH",
+    /// "order": { "orderNumber": "10001234", "orderName": "Kitchen Miller", "orderNumberExternal": "ERP-4711", "customerName": "Muster GmbH" },
     /// "lastFeedbackWorkstationId": "6f9619ff-8b86-d011-b42d-00cf4fc964ff", "remainingQuantity": 1, "producedQuantity": 1, "quantityOfReworks": 0 }
     /// </example>
     [JsonConverter(typeof(JsonSubtypes), nameof(Type))]
@@ -39,32 +40,12 @@ namespace HomagConnect.ProductionAssist.Contracts.Worklist
         public ProductionItemBase Item { get; set; } = null!;
 
         /// <summary>
-        /// Number of the order the item belongs to.
+        /// Complete order the item belongs to, without its items. Contains all order values that can be shown in the
+        /// workstation table, for example order number, order name, customer, company, project, dates, status and address.
         /// </summary>
-        /// <example>10001234</example>
+        /// <example>{ "id": "7d6d4f52-6a9c-4bd5-8e9b-0d7d58ec7d8c", "orderNumber": "10001234", "orderName": "Kitchen Miller", "customerName": "Muster GmbH" }</example>
         [JsonProperty(Order = 2)]
-        public string? OrderNumber { get; set; }
-
-        /// <summary>
-        /// Complete name of the order the item belongs to.
-        /// </summary>
-        /// <example>Kitchen Miller</example>
-        [JsonProperty(Order = 3)]
-        public string? OrderName { get; set; }
-
-        /// <summary>
-        /// Order number in the external system (for example the ERP), if available.
-        /// </summary>
-        /// <example>ERP-4711</example>
-        [JsonProperty(Order = 4)]
-        public string? OrderNumberExternal { get; set; }
-
-        /// <summary>
-        /// Name of the customer of the order, if available.
-        /// </summary>
-        /// <example>Muster GmbH</example>
-        [JsonProperty(Order = 5)]
-        public string? CustomerName { get; set; }
+        public Order? Order { get; set; }
 
         /// <summary>
         /// Identifier of the last workstation where feedback was given for the item, or <c>null</c> if no feedback was given yet.
@@ -72,7 +53,7 @@ namespace HomagConnect.ProductionAssist.Contracts.Worklist
         /// intelliDivide, which is not part of the workstation list.
         /// </summary>
         /// <example>6f9619ff-8b86-d011-b42d-00cf4fc964ff</example>
-        [JsonProperty(Order = 6)]
+        [JsonProperty(Order = 3)]
         public Guid? LastFeedbackWorkstationId { get; set; }
     }
 }

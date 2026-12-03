@@ -13,7 +13,7 @@ namespace HomagConnect.ProductionAssist.Contracts.Worklist
     /// </summary>
     /// <example>
     /// { "type": "Cutting", "item": { "type": "Part", "id": "P-0001", "barcode": "4711000001", "quantity": 2 },
-    /// "orderNumber": "10001234", "orderName": "Kitchen Miller", "jobId": "7d6d4f52-6a9c-4bd5-8e9b-0d7d58ec7d8c",
+    /// "order": { "orderNumber": "10001234", "orderName": "Kitchen Miller" }, "jobId": "7d6d4f52-6a9c-4bd5-8e9b-0d7d58ec7d8c",
     /// "patternId": "0b9f6c1e-52a8-4a3e-9d52-8d3b0c1f7a10", "patternIndex": 0, "cuttingState": "Started", "partSequence": "1.3",
     /// "boardCode": "P2_Gold_Craft_Oak_19.0_2800_2070", "cuttingQuantity": 1, "cuttingQuantityTotal": 2, "stripName": "S1" }
     /// </example>

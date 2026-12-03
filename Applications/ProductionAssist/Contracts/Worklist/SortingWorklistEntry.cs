@@ -12,7 +12,7 @@ namespace HomagConnect.ProductionAssist.Contracts.Worklist
     /// </summary>
     /// <example>
     /// { "type": "Sorting", "item": { "type": "Part", "id": "P-0001", "barcode": "4711000001", "quantity": 2 },
-    /// "orderNumber": "10001234", "orderName": "Kitchen Miller", "sortingMode": "Remove", "quantity": 2, "quantityTotal": 2,
+    /// "order": { "orderNumber": "10001234", "orderName": "Kitchen Miller" }, "sortingMode": "Remove", "quantity": 2, "quantityTotal": 2,
     /// "sortingState": "Placed", "storageLocations": [ { "locationId": "A-01", "name": "Shelf A-01" } ],
     /// "edgeKey": "ABS white 2 mm", "productionRouteKey": "Edgebanding - CNC" }
     /// </example>
@@ -75,5 +75,27 @@ namespace HomagConnect.ProductionAssist.Contracts.Worklist
         /// <example>Edgebanding - CNC</example>
         [JsonProperty(Order = 26)]
         public string? ProductionRouteKey { get; set; }
+
+        /// <summary>
+        /// Quantity of the item that has already been reported as produced. Only provided for <see cref="Worklist.SortingMode.Store" />.
+        /// </summary>
+        /// <example>0</example>
+        [JsonProperty(Order = 27)]
+        [Range(0, int.MaxValue)]
+        public int? ProducedQuantity { get; set; }
+
+        /// <summary>
+        /// Number of reworks captured for the item. Only provided for <see cref="Worklist.SortingMode.Store" />.
+        /// </summary>
+        /// <example>0</example>
+        [JsonProperty(Order = 28)]
+        [Range(0, int.MaxValue)]
+        public int? QuantityOfReworks { get; set; }
+
+        /// <summary>
+        /// Production steps the item requires and the production state of the item in each step.
+        /// </summary>
+        [JsonProperty(Order = 29)]
+        public ProductionPreconditions? Preconditions { get; set; }
     }
 }
