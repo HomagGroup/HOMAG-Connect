@@ -187,41 +187,28 @@ namespace HomagConnect.ProductionManager.Client
         }
 
         /// <inheritdoc />
-        public async Task<IEnumerable<Order>> GetOrdersByOrderNumberExternal(string[] orderNumbersExternal, int take = 1000, int skip = 0)
+        public async Task<IEnumerable<Order>> GetOrdersByOrderNumberExternal(string[] orderNumbersExternal)
         {
             if (orderNumbersExternal is null)
             {
                 throw new ArgumentNullException(nameof(orderNumbersExternal));
             }
 
-            const int maxTake = 1000;
-            if (take < 1 || take > maxTake)
-            {
-                throw new ArgumentOutOfRangeException(nameof(take), take, "Take must be between 1 and 1000.");
-            }
-
-            if (skip < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(skip), skip, "Skip must not be negative.");
-            }
-
-            // Reserve enough space to keep the same filter batches on every page.
-            var filterMaxLength = QueryParametersMaxLength - $"?take={maxTake}&skip={int.MaxValue}".Length;
             var parameters = orderNumbersExternal
                 .Where(value => !string.IsNullOrWhiteSpace(value))
                 .Distinct(StringComparer.Ordinal)
                 .Select(value => $"&orderNumberExternal={Uri.EscapeDataString(value)}")
                 .ToArray();
 
-            if (parameters.Any(parameter => parameter.Length > filterMaxLength))
+            if (parameters.Any(parameter => parameter.Length > QueryParametersMaxLength))
             {
                 throw new ArgumentException("An encoded external order number exceeds the query parameter length limit.", nameof(orderNumbersExternal));
             }
 
             var orders = new List<Order>();
-            foreach (var query in parameters.Join(filterMaxLength))
+            foreach (var query in parameters.Join(QueryParametersMaxLength))
             {
-                var uri = new Uri($"/api/productionManager/orders?take={take}&skip={skip}{query}", UriKind.Relative);
+                var uri = new Uri($"/api/productionManager/orders?{query.TrimStart('&')}", UriKind.Relative);
                 var batch = await RequestEnumerable<Order>(uri)
                     ?? throw new InvalidOperationException("The order lookup did not return an array.");
                 orders.AddRange(batch);
@@ -231,7 +218,7 @@ namespace HomagConnect.ProductionManager.Client
         }
 
         /// <inheritdoc />
-        public async Task<IEnumerable<OrderDetails>> GetOrders(string[] orderNumbers)
+        public async Task<IEnumerable<Order>> GetOrders(string[] orderNumbers)
         {
             var validOrderNumbers = orderNumbers
                 .Select(e => e.Trim())
@@ -244,7 +231,7 @@ namespace HomagConnect.ProductionManager.Client
                 .Select(c => $"/api/productionManager/orders?" + c.Trim('&'))
                 .Select(c => new Uri(c, UriKind.Relative));
 
-            return await RequestEnumerableAsync<OrderDetails>(uris);
+            return await RequestEnumerableAsync<Order>(uris);
         }
 
         /// <inheritdoc />
@@ -289,9 +276,12 @@ namespace HomagConnect.ProductionManager.Client
         }
 
         /// <inheritdoc />
-        public Task<OrderDetails> GetOrder(string orderNumber)
+        public async Task<OrderDetails> GetOrder(string orderNumber)
         {
-            return GetOrders([orderNumber]).FirstOrDefaultAsync();
+            // The order list route returns Order overviews only, so load the details by ID.
+            var order = (await GetOrders([orderNumber])).FirstOrDefault();
+
+            return order == null ? null! : (await GetOrder(order.Id))!;
         }
 
         #endregion
