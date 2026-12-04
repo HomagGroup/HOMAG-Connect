@@ -14,7 +14,7 @@ namespace HomagConnect.MaterialManager.Tests.Constraints;
 [TestClass]
 public class MaterialConstraintCoverageTests
 {
-    private const string Shared = "AdditionalData ArticleNumber Comments Costs DecorCode DecorName Gtin ManufacturerName ProductName Thumbnail DecorId";
+    private const string Shared = "AdditionalData ArticleNumber Comments Costs DecorCode DecorName Gtin ManufacturerName ProductName Thumbnail DecorId TextureId";
 
     private const string Board =
         "BoardCode ExternalSystemId CoatingCategory Density Grain Length LockedForOptimization LockedForConfiguration MaterialCategory MaterialCode OptimizeAgainstInfinite StandardQuality Thickness TotalQuantityAvailableWarningLimit Type Width EmbossingTop EmbossingBottom";
@@ -102,12 +102,12 @@ public class MaterialConstraintCoverageTests
         yield return
         [
             typeof(BoardType),
-            "AdditionalProperties LastUsed UnitSystem MaterialCode Thickness MaterialCategory CoatingCategory StandardQuality MaterialLastUsed BoardCode Width Length Grain Costs Density DensityOrCategoryTypical BoardTypeType ManufacturerName ProductName ArticleNumber DecorCode DecorName Gtin EmbossingTop EmbossingBottom DecorId ExternalId ExternalSystemId TotalQuantityAvailableWarningLimit TotalAreaAvailableWarningLimit OptimizeAgainstInfinite LockedForOptimization LockedForConfiguration OrderDemand TotalQuantityInInventory TotalQuantityAllocated TotalQuantityAvailable TotalValueInInventory TotalAreaInInventory TotalAreaAllocated TotalAreaAvailable InsufficientInventory Barcode MaterialParameterForOptimization BoardParameterForOptimization Comments Thumbnail PrimaryImage"
+            "AdditionalProperties LastUsed UnitSystem MaterialCode Thickness MaterialCategory CoatingCategory StandardQuality MaterialLastUsed BoardCode Width Length Grain Costs Density DensityOrCategoryTypical BoardTypeType ManufacturerName ProductName ArticleNumber DecorCode DecorName Gtin EmbossingTop EmbossingBottom TextureId DecorId ExternalId ExternalSystemId TotalQuantityAvailableWarningLimit TotalAreaAvailableWarningLimit OptimizeAgainstInfinite LockedForOptimization LockedForConfiguration OrderDemand TotalQuantityInInventory TotalQuantityAllocated TotalQuantityAvailable TotalValueInInventory TotalAreaInInventory TotalAreaAllocated TotalAreaAvailable InsufficientInventory Barcode MaterialParameterForOptimization BoardParameterForOptimization Comments Thumbnail PrimaryImage"
         ];
         yield return
         [
             typeof(EdgebandType),
-            "LastUsed UnitSystem ExtensionData EdgebandCode ExternalSystemId Height Thickness DefaultLength Costs MaterialCategory Process Lasertec Airtec ProtectionFilmThickness FunctionLayerThickness TechnologyMacro MachineTechnologyMacro ManufacturerName DecorName ProductName DecorCode DecorId DecorEmbossingCode ArticleNumber Gtin ExternalId TotalQuantityAvailableWarningLimit TotalLengthAvailableWarningLimit TotalQuantityAvailable TotalLengthAvailable InsufficientInventory Comments Thumbnail PrimaryImage"
+            "LastUsed UnitSystem ExtensionData EdgebandCode ExternalSystemId Height Thickness DefaultLength Costs MaterialCategory Process Lasertec Airtec ProtectionFilmThickness FunctionLayerThickness TechnologyMacro MachineTechnologyMacro ManufacturerName DecorName ProductName DecorCode TextureId DecorId DecorEmbossingCode ArticleNumber Gtin ExternalId TotalQuantityAvailableWarningLimit TotalLengthAvailableWarningLimit TotalQuantityAvailable TotalLengthAvailable InsufficientInventory Comments Thumbnail PrimaryImage"
         ];
         yield return [typeof(BoardEntity), "BoardType Comments CreationDate Id Length Location ManagementType Quantity Width"];
         yield return [typeof(BoardTypeAllocation), "BoardCode Quantity AdditionalData AdditionalProperties Comments CreatedAt CreatedBy Name Source Workstation"];
