@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Runtime.Serialization;
 
@@ -194,11 +194,35 @@ public class EdgebandType : IExtensibleDataObject, IContainsUnitSystemDependentP
     [StringLength(50)]
     public string? DecorCode { get; set; }
 
+    private string? _textureId;
+
     /// <summary>
-    /// Identifier associated with the decorative design.
+    /// Identifier of the texture of the edgeband. It matches the texture ID of the board types with the same decor.
+    /// </summary>
+    /// <example>ST10</example>
+    [StringLength(50)]
+    public string? TextureId
+    {
+        get => _textureId;
+        set => _textureId = value;
+    }
+
+    /// <summary>
+    /// Deprecated alias of <see cref="TextureId" />; both properties hold the same value.
     /// </summary>
     [StringLength(50)]
-    public string? DecorId { get; set; }
+    [Obsolete("use TextureId instead", false)]
+    public string? DecorId
+    {
+        get => _textureId;
+        set => _textureId = value;
+    }
+
+    /// <summary>
+    /// Prevents the deprecated <see cref="DecorId" /> from being serialized.
+    /// </summary>
+    /// <returns>Always <c>false</c>.</returns>
+    public bool ShouldSerializeDecorId() => false;
 
     /// <summary>
     /// Code identifying the embossing or texture pattern.

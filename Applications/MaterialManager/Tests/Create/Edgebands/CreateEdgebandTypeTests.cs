@@ -69,15 +69,15 @@ public class CreateEdgebandTypeTests : MaterialManagerTestBase
 
     /// <summary />
     [TestMethod]
-    public async Task EdgebandTypeCreation_WithDecorId_PersistsDecorId()
+    public async Task EdgebandTypeCreation_WithTextureId_PersistsTextureId()
     {
-        const string decorId = "egger:u599_pm";
+        const string textureId = "egger:u599_pm";
 
-        var edgebandType = await CreateEdgebandTypeSamples.Edgebands_CreateEdgebandType_DecorId(
-            _MaterialManagerClientMaterialEdgebands, _EdgebandCodeDecorId, decorId);
+        var edgebandType = await CreateEdgebandTypeSamples.Edgebands_CreateEdgebandType_TextureId(
+            _MaterialManagerClientMaterialEdgebands, _EdgebandCodeDecorId, textureId);
 
         edgebandType.ShouldNotBeNull();
-        edgebandType.DecorId.ShouldBe(decorId, "because the decor id passed in the request must be persisted on the edgeband type");
+        edgebandType.TextureId.ShouldBe(textureId, "because the texture id passed in the request must be persisted on the edgeband type");
         edgebandType.Thumbnail.ShouldNotBeNull();
     }
 

@@ -76,13 +76,13 @@ namespace HomagConnect.MaterialManager.Samples.Create.Boards
         }
 
         /// <summary>
-        /// The example shows how create a boardType including the decor id.
+        /// The example shows how create a boardType including the texture id.
         /// </summary>
-        public static async Task<BoardType> Boards_CreateBoardType_DecorId(
+        public static async Task<BoardType> Boards_CreateBoardType_TextureId(
             IMaterialManagerClientMaterialBoards materialManager,
             string materialCode,
             string boardCode,
-            string decorId)
+            string textureId)
         {
             var boardTypeRequest = new MaterialManagerRequestBoardType
             {
@@ -98,8 +98,8 @@ namespace HomagConnect.MaterialManager.Samples.Create.Boards
                 DecorCode = "H3171",
                 DecorName = "Oak Natural",
 
-                // The decor id links the board type to a decor in the decor master data.
-                DecorId = decorId
+                // The texture id links the board type to the texture of its board material.
+                TextureId = textureId
             };
 
             var result = await materialManager.CreateBoardType(boardTypeRequest);

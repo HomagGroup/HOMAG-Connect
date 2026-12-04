@@ -39,16 +39,16 @@ namespace HomagConnect.MaterialManager.Tests.Create.Boards
 
         /// <summary />
         [TestMethod]
-        public async Task BoardsCreateBoardType_DecorId()
+        public async Task BoardsCreateBoardType_TextureId()
         {
             const string materialCode = "MDF_H3171_12_19.0";
-            const string decorId = "egger:u599_pm";
+            const string textureId = "egger:u599_pm";
 
-            var boardType = await CreateBoardTypeSamples.Boards_CreateBoardType_DecorId(
-                _MaterialManagerClient.Material.Boards, materialCode, _BoardCodeWithDecorId, decorId);
+            var boardType = await CreateBoardTypeSamples.Boards_CreateBoardType_TextureId(
+                _MaterialManagerClient.Material.Boards, materialCode, _BoardCodeWithDecorId, textureId);
 
             boardType.ShouldNotBeNull();
-            boardType.DecorId.ShouldBe(decorId, "because the decor id passed in the request must be persisted on the board type");
+            boardType.TextureId.ShouldBe(textureId, "because the texture id passed in the request must be persisted on the board type");
             boardType.Thumbnail.ShouldNotBeNull();
         }
 
