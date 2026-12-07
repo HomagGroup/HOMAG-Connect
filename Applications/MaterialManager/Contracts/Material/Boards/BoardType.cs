@@ -311,6 +311,7 @@ public class BoardType : IContainsUnitSystemDependentProperties, ISupportsLocali
     /// Deprecated alias of <see cref="TextureId" />; both properties hold the same value.
     /// </summary>
     /// <example>ST10</example>
+    [Display(ResourceType = typeof(Resources), Name = nameof(Resources.BoardTypeProperties_DecorId))]
     [JsonProperty(Order = 97)]
     [StringLength(50)]
     [Obsolete("use TextureId instead", false)]
