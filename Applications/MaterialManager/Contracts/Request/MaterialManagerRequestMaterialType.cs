@@ -65,12 +65,6 @@ public abstract class MaterialManagerRequestMaterialType
     }
 
     /// <summary>
-    /// Prevents the deprecated <see cref="DecorId" /> from being serialized.
-    /// </summary>
-    /// <returns>Always <c>false</c>.</returns>
-    public bool ShouldSerializeDecorId() => false;
-
-    /// <summary>
     /// Name of the material's decorative design.
     /// </summary>
     [StringLength(50)]
