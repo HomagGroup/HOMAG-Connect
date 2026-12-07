@@ -23,13 +23,29 @@ public class ProductionManagerOrderLookupClientTests
         var orderById = await client.GetOrder(orderId);
 
         Assert.AreEqual("?orderNumber=10001234", handler.Requests[0].Query);
-        Assert.AreEqual("?take=1000&skip=0&orderNumberExternal=4711", handler.Requests[1].Query);
+        Assert.AreEqual("?orderNumberExternal=4711", handler.Requests[1].Query);
         Assert.AreEqual($"/api/productionManager/orders/{orderId}", handler.Requests[2].AbsolutePath);
         Assert.IsNotNull(internalOrders);
         Assert.AreEqual(2, externalOrders.Count());
         Assert.IsTrue(externalOrders.All(order => order.OrderNumberExternal == "4711"));
         Assert.IsNotNull(orderById);
         Assert.AreEqual(orderId, orderById.Id);
+    }
+
+    [TestMethod]
+    public async Task OrderByOrderNumber_LoadsDetailsByIdOfListMatch()
+    {
+        var orderId = Guid.NewGuid();
+        using var handler = new OrderLookupHandler(orderId, uri => Task.FromResult(uri.Query == "?orderNumber=10001234"
+            ? $$"""[{ "Id": "{{orderId}}", "OrderNumber": "10001234" }]"""
+            : $$"""{ "Id": "{{orderId}}", "OrderNumber": "10001234" }"""));
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://connect.example.com/") };
+        var client = new ProductionManagerClient(httpClient);
+
+        var order = await client.GetOrder("10001234");
+
+        Assert.AreEqual($"/api/productionManager/orders/{orderId}", handler.Requests[1].AbsolutePath);
+        Assert.AreEqual(orderId, order.Id);
     }
 
     [TestMethod]
@@ -42,7 +58,7 @@ public class ProductionManagerOrderLookupClientTests
         var orders = await client.GetOrdersByOrderNumberExternal(["4711", " ", "4711", " ERP &+ "]);
 
         Assert.AreEqual(1, handler.Requests.Count);
-        Assert.AreEqual("?take=1000&skip=0&orderNumberExternal=4711&orderNumberExternal=%20ERP%20%26%2B%20",
+        Assert.AreEqual("?orderNumberExternal=4711&orderNumberExternal=%20ERP%20%26%2B%20",
             handler.Requests[0].Query);
         Assert.AreEqual(2, orders.Count());
     }
@@ -57,8 +73,8 @@ public class ProductionManagerOrderLookupClientTests
         var firstResponse = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var handler = new OrderLookupHandler(Guid.NewGuid(), async uri => uri.Query switch
         {
-            var query when query == $"?take=1000&skip=0&orderNumberExternal={firstNumber}" => await CompleteFirstBatch(),
-            var query when query == $"?take=1000&skip=0&orderNumberExternal={secondNumber}" => JsonConvert.SerializeObject(new[] { secondNumberMatch }),
+            var query when query == $"?orderNumberExternal={firstNumber}" => await CompleteFirstBatch(),
+            var query when query == $"?orderNumberExternal={secondNumber}" => JsonConvert.SerializeObject(new[] { secondNumberMatch }),
             _ => throw new AssertFailedException("Unexpected lookup query.")
         });
         using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://connect.example.com/") };
@@ -76,7 +92,7 @@ public class ProductionManagerOrderLookupClientTests
         }
 
         var orders = await lookup;
-        CollectionAssert.AreEqual(new[] { $"?take=1000&skip=0&orderNumberExternal={firstNumber}", $"?take=1000&skip=0&orderNumberExternal={secondNumber}" },
+        CollectionAssert.AreEqual(new[] { $"?orderNumberExternal={firstNumber}", $"?orderNumberExternal={secondNumber}" },
             handler.Requests.Select(uri => uri.Query).ToArray());
         CollectionAssert.AreEquivalent(firstBatch.Select(order => order.Id).Append(secondNumberMatch.Id).ToArray(),
             orders.Select(order => order.Id).ToArray());
@@ -89,26 +105,6 @@ public class ProductionManagerOrderLookupClientTests
     }
 
     [TestMethod]
-    public async Task OrderNumbersExternalLookup_AppliesManualPagingToTheSameBatches()
-    {
-        var firstNumber = new string('a', 925);
-        var secondNumber = new string('b', 925);
-        var numbers = new[] { firstNumber, secondNumber };
-        using var handler = new OrderLookupHandler(Guid.NewGuid());
-        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://connect.example.com/") };
-        var client = new ProductionManagerClient(httpClient);
-
-        await client.GetOrdersByOrderNumberExternal(numbers, take: 2);
-        await client.GetOrdersByOrderNumberExternal(numbers, take: 2, skip: 2);
-
-        CollectionAssert.AreEqual(new[]
-        {
-            $"?take=2&skip=0&orderNumberExternal={firstNumber}", $"?take=2&skip=0&orderNumberExternal={secondNumber}",
-            $"?take=2&skip=2&orderNumberExternal={firstNumber}", $"?take=2&skip=2&orderNumberExternal={secondNumber}"
-        }, handler.Requests.Select(uri => uri.Query).ToArray());
-    }
-
-    [TestMethod]
     public async Task OrderNumbersExternalLookup_DoesNotSendUnfilteredRequests()
     {
         using var handler = new OrderLookupHandler(Guid.NewGuid());
@@ -118,9 +114,6 @@ public class ProductionManagerOrderLookupClientTests
         Assert.AreEqual(0, (await client.GetOrdersByOrderNumberExternal([])).Count());
         Assert.AreEqual(0, (await client.GetOrdersByOrderNumberExternal(["", " "])).Count());
         await Assert.ThrowsExactlyAsync<ArgumentException>(() => client.GetOrdersByOrderNumberExternal(["4711", new string('x', 2000)]));
-        await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() => client.GetOrdersByOrderNumberExternal(["4711"], take: 0));
-        await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() => client.GetOrdersByOrderNumberExternal(["4711"], take: 1001));
-        await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() => client.GetOrdersByOrderNumberExternal(["4711"], skip: -1));
         Assert.AreEqual(0, handler.Requests.Count);
     }
 
