@@ -322,12 +322,6 @@ public class BoardType : IContainsUnitSystemDependentProperties, ISupportsLocali
     }
 
     /// <summary>
-    /// Prevents the deprecated <see cref="DecorId" /> from being serialized.
-    /// </summary>
-    /// <returns>Always <c>false</c>.</returns>
-    public bool ShouldSerializeDecorId() => false;
-
-    /// <summary>
     /// Legacy identifier used by an external system to refer to this board type.
     /// </summary>
     /// <example>EXT-4711</example>

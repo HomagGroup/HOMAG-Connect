@@ -219,12 +219,6 @@ public class EdgebandType : IExtensibleDataObject, IContainsUnitSystemDependentP
     }
 
     /// <summary>
-    /// Prevents the deprecated <see cref="DecorId" /> from being serialized.
-    /// </summary>
-    /// <returns>Always <c>false</c>.</returns>
-    public bool ShouldSerializeDecorId() => false;
-
-    /// <summary>
     /// Code identifying the embossing or texture pattern.
     /// </summary>
     /// <example>10</example>
