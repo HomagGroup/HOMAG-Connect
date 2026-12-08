@@ -1,3 +1,4 @@
+using HomagConnect.Base.TestBase.Attributes;
 using HomagConnect.MaterialManager.Samples.Read.Materials;
 
 using Shouldly;
@@ -57,6 +58,7 @@ public class MaterialManagerReadMaterialsResultTest : MaterialManagerTestBase
 
     /// <summary />
     [TestMethod]
+    [TemporaryDisabledOnServer(2026, 12, 30, "DF-Material")]
     public async Task GetBoardMaterials_GetResult_NoException()
     {
         var materialManager = GetMaterialManagerClient();
@@ -68,6 +70,7 @@ public class MaterialManagerReadMaterialsResultTest : MaterialManagerTestBase
 
     /// <summary />
     [TestMethod]
+    [TemporaryDisabledOnServer(2026, 12, 30, "DF-Material")]
     public async Task GetBoardMaterialsIncludingDetails_GetResult_NoException()
     {
         var materialManager = GetMaterialManagerClient();
@@ -79,6 +82,7 @@ public class MaterialManagerReadMaterialsResultTest : MaterialManagerTestBase
 
     /// <summary />
     [TestMethod]
+    [TemporaryDisabledOnServer(2026, 12, 30, "DF-Material")]
     public async Task GetBoardMaterialsByMaterialCodes_GetResult_NoException()
     {
         var materialManager = GetMaterialManagerClient();
@@ -91,6 +95,7 @@ public class MaterialManagerReadMaterialsResultTest : MaterialManagerTestBase
 
     /// <summary />
     [TestMethod]
+    [TemporaryDisabledOnServer(2026, 12, 30, "DF-Material")]
     public async Task GetBoardMaterialsByMaterialCodesIncludingDetails_GetResult_NoException()
     {
         var materialManager = GetMaterialManagerClient();

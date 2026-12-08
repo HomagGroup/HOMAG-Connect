@@ -2,7 +2,7 @@
 
 With the HOMAG Connect materialManager boards client, material data can be retrieved from materialManager for further programmatic evaluation.
 
-The samples are available in [MaterialManagerReadMaterialResultsSamples.cs](https://github.com/HomagGroup/HOMAG-Connect/blob/main/Applications/MaterialManager/Samples/Read/Materials/MaterialManagerReadMaterialResultsSamples.cs).
+(MaterialManagerReadMaterialResultsSamples.cs).
 
 ## GetMaterials
 
