@@ -168,6 +168,36 @@ namespace HomagConnect.MaterialManager.Contracts.Material.Boards.Interfaces
         /// <param name="skip">The number of materials to skip.</param>
         /// <returns>A collection of <see cref="Material" />.</returns>
         Task<IEnumerable<Material>?> GetMaterials(int take, int skip = 0);
+
+        /// <summary>
+        /// Gets a paginated list of board materials.
+        /// </summary>
+        /// <param name="take">Maximum number of board materials to return.</param>
+        /// <param name="skip">Number of board materials to skip before returning results. Defaults to <c>0</c>.</param>
+        /// <returns>A collection of <see cref="BoardMaterial" />.</returns>
+        Task<IEnumerable<BoardMaterial>?> GetBoardMaterials(int take, int skip = 0);
+
+        /// <summary>
+        /// Gets a paginated list of board materials including details.
+        /// </summary>
+        /// <param name="take">Maximum number of board materials to return.</param>
+        /// <param name="skip">Number of board materials to skip before returning results. Defaults to <c>0</c>.</param>
+        /// <returns>A collection of <see cref="BoardMaterialDetails" />.</returns>
+        Task<IEnumerable<BoardMaterialDetails>?> GetBoardMaterialsIncludingDetails(int take, int skip = 0);
+
+        /// <summary>
+        /// Gets board materials by material codes.
+        /// </summary>
+        /// <param name="materialCodes">One or more material codes. At least one non-empty value is required.</param>
+        /// <returns>A collection of <see cref="BoardMaterial" />.</returns>
+        Task<IEnumerable<BoardMaterial>?> GetBoardMaterialsByMaterialCodes(IEnumerable<string> materialCodes);
+
+        /// <summary>
+        /// Gets board materials by material codes including details.
+        /// </summary>
+        /// <param name="materialCodes">One or more material codes. At least one non-empty value is required.</param>
+        /// <returns>A collection of <see cref="BoardMaterialDetails" />.</returns>
+        Task<IEnumerable<BoardMaterialDetails>?> GetBoardMaterialsByMaterialCodesIncludingDetails(IEnumerable<string> materialCodes);
         
         /// <summary>
         /// Gets only the materials changed since a specific date.

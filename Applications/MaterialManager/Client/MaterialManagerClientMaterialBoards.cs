@@ -139,6 +139,7 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
     private const string _ExternalSystemId = "externalSystemId";
     private const string _AllocationNameParameter = "allocationName";
     private const string _SearchParameter = "search";
+    private const string _BoardMaterialsRoute = "boardMaterials";
 
     #endregion
 
@@ -652,6 +653,69 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
     {
         var url = $"{_BaseRoute}/materials?take={take}&skip={skip}";
         return await RequestEnumerable<Material>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<BoardMaterial>?> GetBoardMaterials(int take, int skip = 0)
+    {
+        var url = $"{_BaseRoute}/{_BoardMaterialsRoute}?take={take}&skip={skip}";
+        return await RequestEnumerable<BoardMaterial>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<BoardMaterialDetails>?> GetBoardMaterialsIncludingDetails(int take, int skip = 0)
+    {
+        var url = $"{_BaseRoute}/{_BoardMaterialsRoute}?take={take}&skip={skip}&{_IncludingDetails}=true";
+        return await RequestEnumerable<BoardMaterialDetails>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<BoardMaterial>?> GetBoardMaterialsByMaterialCodes(IEnumerable<string> materialCodes)
+    {
+        var urls = CreateBoardMaterialUrls(materialCodes, includingDetails: false);
+        var materials = new List<BoardMaterial>();
+
+        foreach (var url in urls)
+        {
+            materials.AddRange(await RequestEnumerable<BoardMaterial>(new Uri(url, UriKind.Relative)) ?? []);
+        }
+
+        return materials;
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<BoardMaterialDetails>?> GetBoardMaterialsByMaterialCodesIncludingDetails(IEnumerable<string> materialCodes)
+    {
+        var urls = CreateBoardMaterialUrls(materialCodes, includingDetails: true);
+        var materials = new List<BoardMaterialDetails>();
+
+        foreach (var url in urls)
+        {
+            materials.AddRange(await RequestEnumerable<BoardMaterialDetails>(new Uri(url, UriKind.Relative)) ?? []);
+        }
+
+        return materials;
+    }
+
+    private static List<string> CreateBoardMaterialUrls(IEnumerable<string> materialCodes, bool includingDetails)
+    {
+        if (materialCodes == null)
+        {
+            throw new ArgumentNullException(nameof(materialCodes));
+        }
+
+        var codes = materialCodes
+            .Where(m => !string.IsNullOrWhiteSpace(m))
+            .Distinct()
+            .OrderBy(m => m)
+            .ToList();
+
+        if (!codes.Any())
+        {
+            throw new ArgumentNullException(nameof(materialCodes), "At least one material code must be passed.");
+        }
+
+        return CreateUrls(codes, _MaterialCode, route: "/" + _BoardMaterialsRoute, includingDetails: includingDetails);
     }
 
     /// <inheritdoc />
