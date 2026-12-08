@@ -65,12 +65,12 @@ namespace HomagConnect.MaterialManager.Samples.Create.Edgebands
         }
 
         /// <summary>
-        /// The example shows how to create an edgeband type including the decor id.
+        /// The example shows how to create an edgeband type including the texture id.
         /// </summary>
-        public static async Task<EdgebandType> Edgebands_CreateEdgebandType_DecorId(
+        public static async Task<EdgebandType> Edgebands_CreateEdgebandType_TextureId(
             IMaterialManagerClientMaterialEdgebands materialManager,
             string edgebandCode,
-            string decorId)
+            string textureId)
         {
             var edgebandTypeRequest = new MaterialManagerRequestEdgebandType
             {
@@ -83,8 +83,8 @@ namespace HomagConnect.MaterialManager.Samples.Create.Edgebands
                 DecorCode = "H3171",
                 DecorName = "Oak Natural",
 
-                // The decor id links the edgeband type to the same decor as the matching board type.
-                DecorId = decorId
+                // The texture id links the edgeband type to the same texture as the matching board type.
+                TextureId = textureId
             };
 
             var newEdgebandType = await materialManager.CreateEdgebandType(edgebandTypeRequest);

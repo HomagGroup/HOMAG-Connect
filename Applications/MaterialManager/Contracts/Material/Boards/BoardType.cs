@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -290,14 +290,36 @@ public class BoardType : IContainsUnitSystemDependentProperties, ISupportsLocali
     [StringLength(50)]
     public string? EmbossingBottom { get; set; }
 
+    private string? _textureId;
+
     /// <summary>
-    /// Identifier associated with the board's decor.
+    /// Identifier of the texture of the board material. All board types with the same material code share the same
+    /// texture ID. When a board type is added to an existing material code and no value is provided, it inherits the
+    /// texture ID of that material; a different value is rejected.
+    /// </summary>
+    /// <example>ST10</example>
+    [Display(ResourceType = typeof(Resources), Name = nameof(Resources.BoardTypeProperties_TextureId))]
+    [JsonProperty(Order = 39)]
+    [StringLength(50)]
+    public string? TextureId
+    {
+        get => _textureId;
+        set => _textureId = value;
+    }
+
+    /// <summary>
+    /// Deprecated alias of <see cref="TextureId" />; both properties hold the same value.
     /// </summary>
     /// <example>ST10</example>
     [Display(ResourceType = typeof(Resources), Name = nameof(Resources.BoardTypeProperties_DecorId))]
-    [JsonProperty(Order = 39)]
+    [JsonProperty(Order = 97)]
     [StringLength(50)]
-    public string? DecorId { get; set; }
+    [Obsolete("use TextureId instead", false)]
+    public string? DecorId
+    {
+        get => _textureId;
+        set => _textureId = value;
+    }
 
     /// <summary>
     /// Legacy identifier used by an external system to refer to this board type.
