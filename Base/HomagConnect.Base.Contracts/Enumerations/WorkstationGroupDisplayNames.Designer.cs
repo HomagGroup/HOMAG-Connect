@@ -151,6 +151,15 @@ namespace HomagConnect.Base.Contracts.Enumerations {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Kommissionierung.
+        /// </summary>
+        public static string PickFittings {
+            get {
+                return ResourceManager.GetString("PickFittings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Vormontieren.
         /// </summary>
         public static string Preassembly {

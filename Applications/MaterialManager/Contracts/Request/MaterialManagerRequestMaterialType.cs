@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 using HomagConnect.Base.Contracts.AdditionalData;
 
@@ -32,7 +32,7 @@ public abstract class MaterialManagerRequestMaterialType
     /// <summary>
     /// Cost associated with the material.
     /// </summary>
-    [Range(0.1, 99999.99)]
+    [Range(0, double.PositiveInfinity)]
     public double? Costs { get; set; }
 
     /// <summary>
@@ -41,11 +41,28 @@ public abstract class MaterialManagerRequestMaterialType
     [StringLength(50)]
     public string? DecorCode { get; set; }
 
+    private string? _textureId;
+
     /// <summary>
-    /// Identifier associated with the decorative design.
+    /// Identifier of the texture of the material.
     /// </summary>
     [StringLength(50)]
-    public string? DecorId { get; set; }
+    public string? TextureId
+    {
+        get => _textureId;
+        set => _textureId = value;
+    }
+
+    /// <summary>
+    /// Deprecated alias of <see cref="TextureId" />; both properties hold the same value.
+    /// </summary>
+    [StringLength(50)]
+    [Obsolete("use TextureId instead", false)]
+    public string? DecorId
+    {
+        get => _textureId;
+        set => _textureId = value;
+    }
 
     /// <summary>
     /// Name of the material's decorative design.

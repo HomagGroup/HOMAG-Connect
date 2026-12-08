@@ -1,6 +1,7 @@
 ﻿using HomagConnect.Base.Extensions;
 using HomagConnect.IntelliDivide.Contracts;
 using HomagConnect.IntelliDivide.Contracts.Common;
+using HomagConnect.IntelliDivide.Contracts.Configuration;
 using HomagConnect.IntelliDivide.Contracts.Request;
 using HomagConnect.IntelliDivide.Contracts.Result;
 using HomagConnect.IntelliDivide.Contracts.Statistics;
@@ -189,6 +190,30 @@ namespace HomagConnect.IntelliDivide.Client
         }
 
         /// <inheritdoc />
+        public async Task<MachineDetails?> GetMachineDetails(string machineName)
+        {
+            var url = $"api/intelliDivide/machineDetails?machineName={Uri.EscapeDataString(machineName)}";
+
+            return await RequestObject<MachineDetails>(new Uri(url, UriKind.Relative));
+        }
+
+        /// <inheritdoc />
+        public async Task<MachineDetails> CreateMachine(MachineDetails machineDetails)
+        {
+            var url = "api/intelliDivide/machines";
+
+            return await PostObject<MachineDetails, MachineDetails>(new Uri(url, UriKind.Relative), machineDetails);
+        }
+
+        /// <inheritdoc />
+        public async Task DeleteMachine(string machineName)
+        {
+            var url = $"api/intelliDivide/machines?machineName={Uri.EscapeDataString(machineName)}";
+
+            await DeleteObject(new Uri(url, UriKind.Relative));
+        }
+
+        /// <inheritdoc />
         public async Task<IEnumerable<OptimizationParameter>?> GetParameters(OptimizationType optimizationType)
         {
             var url = $"/api/intelliDivide/{optimizationType}/parameters";
@@ -236,7 +261,7 @@ namespace HomagConnect.IntelliDivide.Client
             request.Headers.AcceptLanguage.Clear();
             request.Headers.AcceptLanguage.Add(new StringWithQualityHeaderValue(cultureInfo.Name));
 
-            var response = await Client.SendAsync(request).ConfigureAwait(false);
+                        var response = await SendRequestAsync(request).ConfigureAwait(false);
             await response.EnsureSuccessStatusCodeWithDetailsAsync(request).ConfigureAwait(false);
 
             var result = await response.Content.ReadAsStringAsync();
@@ -303,7 +328,7 @@ namespace HomagConnect.IntelliDivide.Client
 
             request.Content = httpContent;
 
-            var response = await Client.SendAsync(request);
+            var response = await SendRequestAsync(request);
 
             await response.EnsureSuccessStatusCodeWithDetailsAsync(request);
 
@@ -335,7 +360,7 @@ namespace HomagConnect.IntelliDivide.Client
 
             request.Content = httpContent;
 
-            var response = await Client.SendAsync(request);
+            var response = await SendRequestAsync(request);
 
             await response.EnsureSuccessStatusCodeWithDetailsAsync(request);
 
@@ -378,7 +403,7 @@ namespace HomagConnect.IntelliDivide.Client
 
             request.Content = httpContent;
 
-            var response = await Client.SendAsync(request);
+            var response = await SendRequestAsync(request);
 
             await response.EnsureSuccessStatusCodeWithDetailsAsync(request);
 
@@ -478,7 +503,7 @@ namespace HomagConnect.IntelliDivide.Client
 
             const string uri = "api/intelliDivide/optimizations/GetPartProperties";
             request.RequestUri = new Uri(uri, UriKind.Relative);
-            var response = await Client.SendAsync(request);
+            var response = await SendRequestAsync(request);
 
             await response.EnsureSuccessStatusCodeWithDetailsAsync(request);
 

@@ -42,6 +42,7 @@ public class AdditionalDataEntity
     /// * ArticleImage (Type=Image) => per position
     /// * AttributeValueImage (Type=Image) => per ConfigurationAttribute
     /// * ModuleImage (Type=Image) => per module
+    /// * PartDrawing (Type=Image) => per part
     /// </remarks>
     [JsonProperty(Order = 1)]
     [Display(ResourceType = typeof(AdditionalDataPropertyDisplayNames), Name = nameof(Category))]
@@ -74,6 +75,15 @@ public class AdditionalDataEntity
     [JsonProperty(Order = 3)]
     [Display(ResourceType = typeof(AdditionalDataPropertyDisplayNames), Name = nameof(Name))]
     public string? Name { get; set; }
+
+    /// <summary>
+    /// Indicates whether this additional data entry is the primary entry of its category (for example, the main image shown for an item).
+    /// Defaults to <c>false</c>. Set it to <c>true</c> on only one entry per category.
+    /// </summary>
+    /// <example>true</example>
+    [JsonProperty(Order = 4)]
+    [Display(ResourceType = typeof(AdditionalDataPropertyDisplayNames), Name = nameof(IsPrimary))]
+    public bool IsPrimary { get; set; }
 
     /// <summary>
     /// Previews

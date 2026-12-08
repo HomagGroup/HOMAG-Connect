@@ -17,6 +17,8 @@ using HomagConnect.MaterialManager.Contracts.Update;
 
 using Newtonsoft.Json;
 
+using Material = HomagConnect.MaterialManager.Contracts.Material.Boards.Material;
+
 namespace HomagConnect.MaterialManager.Client;
 
 /// <summary>
@@ -24,6 +26,21 @@ namespace HomagConnect.MaterialManager.Client;
 /// </summary>
 public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManagerClientMaterialBoards
 {
+    #region Catalog
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<BoardType>?> GetBoardTypesFromCatalog(int take = 100000, int skip = 0, string[]? manufacturers = null,
+        string? decorCode = null, string? embossingTop = null, string? embossingBottom = null)
+    {
+        var uri = CatalogHelpers.BuildCatalogQuery(_BaseRoute, take, skip, manufacturers, decorCode, embossingTop, embossingBottom);
+
+        var result = await RequestEnumerable<BoardType>(uri);
+
+        return result ?? [];
+    }
+
+    #endregion
+
     private static void ValidateInventoryProperties(ImportInventoryRequest data)
     {
         if (data.Materials == null)
@@ -218,7 +235,7 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
 
         var (uri, json) = UpdateHelpers.PrepareUpdatePayload(_BaseRoute, _BoardCode, boardTypeCode, boardTypeUpdate);
 
-        return await UpdateHelpers.SendMultipartPatchAsync<BoardType>(Client, uri, json, fileReferences, nameof(boardTypeUpdate)).ConfigureAwait(false);
+        return await UpdateHelpers.SendMultipartPatchAsync<BoardType>(request => SendRequestAsync(request), uri, json, fileReferences, nameof(boardTypeUpdate)).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -377,7 +394,7 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
 
         request.Content = httpContent;
 
-        var response = await Client.SendAsync(request);
+        var response = await SendRequestAsync(request);
 
         await response.EnsureSuccessStatusCodeWithDetailsAsync(request);
 

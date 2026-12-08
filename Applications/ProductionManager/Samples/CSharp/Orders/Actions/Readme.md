@@ -47,6 +47,16 @@ var order =  await client.GetOrder(orderId);
 
 The response is [OrderDetails](../../../../Contracts/Orders/OrderDetails.cs) which exposes detailed information about the order
 
+<strong>Example GetOrdersByOrderNumberExternal:</strong>
+
+```c#
+var client = new ProductionManagerClient(subscriptionId, authorizationKey);
+string[] externalNumbers = ["4711", "4712"];
+var matches = await client.GetOrdersByOrderNumberExternal(externalNumbers);
+```
+
+Pass an array with one or more external order numbers. The method returns all matching [Order](../../../../Contracts/Orders/Order.cs) overviews. It sends long input lists in sequential batches. An external order number may match multiple orders and is separate from the internal order number.
+
 <strong>Example ReleaseOrder :</strong>
 
 ```c#

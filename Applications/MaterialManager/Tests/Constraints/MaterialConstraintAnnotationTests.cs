@@ -79,7 +79,7 @@ public class MaterialConstraintAnnotationTests
             yield return [type, "Width", 0.1, 19999.9];
             yield return [type, "Thickness", 0.1, 999.9];
             yield return [type, "Density", 0.1, double.PositiveInfinity];
-            yield return [type, "Costs", 0.1, 99999.99];
+            yield return [type, "Costs", 0.0, double.PositiveInfinity];
         }
     }
 
@@ -123,6 +123,43 @@ public class MaterialConstraintAnnotationTests
         Validator.TryValidateObject(update, new ValidationContext(update), results, true).ShouldBeTrue();
     }
 
+    [TestMethod]
+    public void MaterialCreationAndAllocation_RequirednessMatchesBackend()
+    {
+        var defaultLength = typeof(MaterialManagerRequestEdgebandType).GetProperty(nameof(MaterialManagerRequestEdgebandType.DefaultLength))!;
+        defaultLength.PropertyType.ShouldBe(typeof(double?));
+        defaultLength.GetCustomAttribute<RequiredAttribute>().ShouldBeNull();
+
+        typeof(BoardTypeAllocationRequest).GetProperty(nameof(BoardTypeAllocationRequest.Source))!
+            .GetCustomAttribute<RequiredAttribute>().ShouldBeNull();
+        typeof(EdgebandTypeAllocationRequest).GetProperty(nameof(EdgebandTypeAllocationRequest.AllocatedLength))!
+            .GetCustomAttribute<RequiredAttribute>().ShouldNotBeNull();
+        typeof(BoardTypeAllocationRequest).GetProperty(nameof(BoardTypeAllocationRequest.Workstation))!
+            .GetCustomAttribute<RequiredAttribute>().ShouldBeNull();
+        typeof(EdgebandTypeAllocationRequest).GetProperty(nameof(EdgebandTypeAllocationRequest.Workstation))!
+            .GetCustomAttribute<RequiredAttribute>().ShouldBeNull();
+
+        var boardAllocation = new BoardTypeAllocationRequest
+        {
+            BoardTypeCode = "board",
+            CreatedBy = "user",
+            Name = "allocation",
+            Quantity = 1,
+            Workstation = null
+        };
+        Validator.TryValidateObject(boardAllocation, new ValidationContext(boardAllocation), null, true).ShouldBeTrue();
+
+        var edgebandAllocation = new EdgebandTypeAllocationRequest
+        {
+            EdgebandCode = "edge",
+            Order = "order",
+            CreatedBy = "user",
+            AllocatedLength = 10,
+            Workstation = null
+        };
+        Validator.TryValidateObject(edgebandAllocation, new ValidationContext(edgebandAllocation), null, true).ShouldBeTrue();
+    }
+
     public static IEnumerable<object[]> EdgebandAndAllocationRanges()
     {
         foreach (var type in new[] { typeof(MaterialManagerRequestEdgebandType), typeof(MaterialManagerUpdateEdgebandType), typeof(EdgebandType) })
@@ -130,7 +167,7 @@ public class MaterialConstraintAnnotationTests
             yield return [type, "DefaultLength", 0.0, 2000.0];
             yield return [type, "Height", 0.1, 999.9];
             yield return [type, "Thickness", 0.01, 99.99];
-            yield return [type, "Costs", 0.1, 99999.99];
+            yield return [type, "Costs", 0.0, double.PositiveInfinity];
             yield return [type, "TotalLengthAvailableWarningLimit", 0.0, 999999.99];
             foreach (var name in new[] { "Airtec", "Lasertec", "FunctionLayerThickness", "ProtectionFilmThickness" })
                 yield return [type, name, 0.0, double.PositiveInfinity];

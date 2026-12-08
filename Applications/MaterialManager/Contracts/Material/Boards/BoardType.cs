@@ -4,7 +4,6 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 
-using HomagConnect.Base.Contracts.AdditionalData;
 using HomagConnect.Base.Contracts.Attributes;
 using HomagConnect.Base.Contracts.Enumerations;
 using HomagConnect.Base.Contracts.Extensions;
@@ -17,7 +16,13 @@ namespace HomagConnect.MaterialManager.Contracts.Material.Boards;
 
 /// <summary>
 /// A board type identifies a specific sheet format or offcut and is distinct from its shared material group.
+/// <see href="https://docs.homag.cloud/docs/materialmanager-materialtypen-platten">Learn more about board types</see>.
 /// </summary>
+/// <remarks>
+/// The product examples use EGGER Decorative Chipboard in H2033 ST10 Hunton Oak dark,
+/// with a length of 2800 mm, a width of 2070 mm, and a thickness of 19 mm.
+/// Costs, inventory quantities, and warning thresholds are illustrative, not manufacturer specifications.
+/// </remarks>
 /// <example>
 /// { "boardCode": "P2_Hunton_Oak_dark_19.0_2800.0_2070.0", "materialCode": "P2_Hunton_Oak_dark_19.0",
 /// "materialCategory": "Chipboard", "coatingCategory": "MelamineThermoset", "standardQuality": "FinishCut", 
@@ -165,7 +170,7 @@ public class BoardType : IContainsUnitSystemDependentProperties, ISupportsLocali
     /// <example>12.45</example>
     [Display(ResourceType = typeof(Resources), Name = nameof(Resources.BoardTypeProperties_Costs))]
     [JsonProperty(Order = 26)]
-    [Range(0.1, 99999.99)]
+    [Range(0, double.PositiveInfinity)]
     public double? Costs { get; set; }
 
     /// <summary>
@@ -285,14 +290,36 @@ public class BoardType : IContainsUnitSystemDependentProperties, ISupportsLocali
     [StringLength(50)]
     public string? EmbossingBottom { get; set; }
 
+    private string? _textureId;
+
     /// <summary>
-    /// Identifier associated with the board's decor.
+    /// Identifier of the texture of the board material. All board types with the same material code share the same
+    /// texture ID. When a board type is added to an existing material code and no value is provided, it inherits the
+    /// texture ID of that material; a different value is rejected.
+    /// </summary>
+    /// <example>ST10</example>
+    [Display(ResourceType = typeof(Resources), Name = nameof(Resources.BoardTypeProperties_TextureId))]
+    [JsonProperty(Order = 39)]
+    [StringLength(50)]
+    public string? TextureId
+    {
+        get => _textureId;
+        set => _textureId = value;
+    }
+
+    /// <summary>
+    /// Deprecated alias of <see cref="TextureId" />; both properties hold the same value.
     /// </summary>
     /// <example>ST10</example>
     [Display(ResourceType = typeof(Resources), Name = nameof(Resources.BoardTypeProperties_DecorId))]
-    [JsonProperty(Order = 39)]
+    [JsonProperty(Order = 97)]
     [StringLength(50)]
-    public string? DecorId { get; set; }
+    [Obsolete("use TextureId instead", false)]
+    public string? DecorId
+    {
+        get => _textureId;
+        set => _textureId = value;
+    }
 
     /// <summary>
     /// Legacy identifier used by an external system to refer to this board type.
@@ -574,17 +601,7 @@ public class BoardType : IContainsUnitSystemDependentProperties, ISupportsLocali
     /// </summary>
     /// <example>https://example.com/materials/boards/P2_Hunton_Oak_dark_19.0_2800.0_2070.0.png</example>
     [JsonProperty(Order = 3)]
-    [Obsolete("use PrimaryImage.Thumbnail instead", false)]
     public Uri? Thumbnail { get; set; }
-
-    /// <summary>
-    /// Links to the main image that represents this board type, in several sizes. When the board type has a valid
-    /// <see cref="DecorId" />, the decor image is used; otherwise the image is selected from the board type's additional
-    /// data. The value is null when no image is available.
-    /// </summary>
-    [Display(ResourceType = typeof(Resources), Name = nameof(Resources.BoardTypeProperties_PrimaryImage))]
-    [JsonProperty(Order = 4)]
-    public ImageUris? PrimaryImage { get; set; }
 
     #endregion
 

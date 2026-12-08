@@ -356,15 +356,6 @@ namespace HomagConnect.MaterialManager.Contracts.Material.Boards {
                 return ResourceManager.GetString("BoardTypeProperties_Comments", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Hauptbild.
-        /// </summary>
-        public static string BoardTypeProperties_PrimaryImage {
-            get {
-                return ResourceManager.GetString("BoardTypeProperties_PrimaryImage", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Kosten.
@@ -390,6 +381,15 @@ namespace HomagConnect.MaterialManager.Contracts.Material.Boards {
         public static string BoardTypeProperties_DecorId {
             get {
                 return ResourceManager.GetString("BoardTypeProperties_DecorId", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Textur-ID.
+        /// </summary>
+        public static string BoardTypeProperties_TextureId {
+            get {
+                return ResourceManager.GetString("BoardTypeProperties_TextureId", resourceCulture);
             }
         }
         

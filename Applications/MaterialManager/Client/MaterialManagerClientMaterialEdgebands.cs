@@ -33,6 +33,21 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
     private const string _IncludingDetails = "includingDetails";
     private const string _ExternalSystemId = "externalSystemId";
 
+    #region Catalog
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<EdgebandType>?> GetEdgebandTypesFromCatalog(int take = 100000, int skip = 0, string[]? manufacturers = null,
+        string? decorCode = null, string? embossingTop = null, string? embossingBottom = null)
+    {
+        var uri = CatalogHelpers.BuildCatalogQuery(_BaseRoute, take, skip, manufacturers, decorCode, embossingTop, embossingBottom);
+
+        var result = await RequestEnumerable<EdgebandType>(uri);
+
+        return result ?? [];
+    }
+
+    #endregion
+
     #region Private Methods
 
     private static List<string> CreateUrls(IEnumerable<string> codes, string searchCode, string route = "",
@@ -313,7 +328,7 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
         var (uri, json) = UpdateHelpers.PrepareUpdatePayload(_BaseRoute, _EdgebandCode, edgebandCode, edgebandTypeUpdate);
 
         // reuse shared multipart logic
-        return await UpdateHelpers.SendMultipartPatchAsync<EdgebandType>(Client, uri, json, fileReferences, nameof(edgebandTypeUpdate)).ConfigureAwait(false);
+        return await UpdateHelpers.SendMultipartPatchAsync<EdgebandType>(request => SendRequestAsync(request), uri, json, fileReferences, nameof(edgebandTypeUpdate)).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -467,9 +482,9 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
 
         request.Content = httpContent;
 
-        var response = await Client.SendAsync(request);
+        var response = await SendRequestAsync(request);
 
-        await response.EnsureSuccessStatusCodeWithDetailsAsync(request);
+                await response.EnsureSuccessStatusCodeWithDetailsAsync(request);
 
         var result = await response.Content.ReadAsStringAsync();
         var responseObject = JsonConvert.DeserializeObject<EdgebandType>(result, SerializerSettings.Default);
@@ -560,7 +575,7 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
             Content = content
         };
 
-        var response = await Client.SendAsync(request);
+        var response = await SendRequestAsync(request);
         await response.EnsureSuccessStatusCodeWithDetailsAsync(request);
     }
 

@@ -223,6 +223,15 @@ namespace HomagConnect.Base.Contracts.Enumerations {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Beschläge kommissionieren.
+        /// </summary>
+        public static string FeedbackPickingFittings {
+            get {
+                return ResourceManager.GetString("FeedbackPickingFittings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Vormontieren.
         /// </summary>
         public static string FeedbackPreassembly {

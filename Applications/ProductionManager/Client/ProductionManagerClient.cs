@@ -1,4 +1,7 @@
-﻿using HomagConnect.Base.Contracts;
+﻿using HomagConnect.Base.Client;
+using HomagConnect.Base.Contracts;
+using HomagConnect.Base.Contracts.Enumerations;
+using HomagConnect.Base.Contracts.QueryFilter;
 using HomagConnect.Base.Extensions;
 using HomagConnect.ProductionManager.Contracts;
 using HomagConnect.ProductionManager.Contracts.Import;
@@ -9,23 +12,12 @@ using HomagConnect.ProductionManager.Contracts.Predict;
 using HomagConnect.ProductionManager.Contracts.ProductionItems;
 using HomagConnect.ProductionManager.Contracts.ProductionProtocol;
 using HomagConnect.ProductionManager.Contracts.Rework;
+using HomagConnect.ProductionManager.Contracts.WorkstationYield;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
-using System.IO;
-using System.Linq;
 using System.Net;
-using System.Net.Http;
 using System.Text;
-using System.Threading.Tasks;
-
-using HomagConnect.Base.Client;
-using HomagConnect.Base.Contracts.Enumerations;
-using HomagConnect.Base.Contracts.QueryFilter;
-using HomagConnect.ProductionManager.Contracts.WorkstationYield;
 
 namespace HomagConnect.ProductionManager.Client
 {
@@ -64,9 +56,9 @@ namespace HomagConnect.ProductionManager.Client
 
             request.Content = httpContent;
 
-            var response = await Client.SendAsync(request);
+            var response = await SendRequestAsync(request);
 
-            var result = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                        var result = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 
             if (response.StatusCode == HttpStatusCode.BadRequest)
             {
@@ -156,7 +148,7 @@ namespace HomagConnect.ProductionManager.Client
             httpContent.Add(streamContent, fileName, fileName);
             request.Content = httpContent;
 
-            var response = await Client.SendAsync(request);
+            var response = await SendRequestAsync(request);
             response.EnsureSuccessStatusCode();
             var result = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             var responseObject = JsonConvert.DeserializeObject<ImportOrderStateResponse>(result, SerializerSettings.Default);
@@ -195,7 +187,38 @@ namespace HomagConnect.ProductionManager.Client
         }
 
         /// <inheritdoc />
-        public async Task<IEnumerable<OrderDetails>> GetOrders(string[] orderNumbers)
+        public async Task<IEnumerable<Order>> GetOrdersByOrderNumberExternal(string[] orderNumbersExternal)
+        {
+            if (orderNumbersExternal is null)
+            {
+                throw new ArgumentNullException(nameof(orderNumbersExternal));
+            }
+
+            var parameters = orderNumbersExternal
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .Distinct(StringComparer.Ordinal)
+                .Select(value => $"&orderNumberExternal={Uri.EscapeDataString(value)}")
+                .ToArray();
+
+            if (parameters.Any(parameter => parameter.Length > QueryParametersMaxLength))
+            {
+                throw new ArgumentException("An encoded external order number exceeds the query parameter length limit.", nameof(orderNumbersExternal));
+            }
+
+            var orders = new List<Order>();
+            foreach (var query in parameters.Join(QueryParametersMaxLength))
+            {
+                var uri = new Uri($"/api/productionManager/orders?{query.TrimStart('&')}", UriKind.Relative);
+                var batch = await RequestEnumerable<Order>(uri)
+                    ?? throw new InvalidOperationException("The order lookup did not return an array.");
+                orders.AddRange(batch);
+            }
+
+            return orders;
+        }
+
+        /// <inheritdoc />
+        public async Task<IEnumerable<Order>> GetOrders(string[] orderNumbers)
         {
             var validOrderNumbers = orderNumbers
                 .Select(e => e.Trim())
@@ -208,7 +231,7 @@ namespace HomagConnect.ProductionManager.Client
                 .Select(c => $"/api/productionManager/orders?" + c.Trim('&'))
                 .Select(c => new Uri(c, UriKind.Relative));
 
-            return await RequestEnumerableAsync<OrderDetails>(uris);
+            return await RequestEnumerableAsync<Order>(uris);
         }
 
         /// <inheritdoc />
@@ -253,9 +276,12 @@ namespace HomagConnect.ProductionManager.Client
         }
 
         /// <inheritdoc />
-        public Task<OrderDetails> GetOrder(string orderNumber)
+        public async Task<OrderDetails> GetOrder(string orderNumber)
         {
-            return GetOrders([orderNumber]).FirstOrDefaultAsync();
+            // The order list route returns Order overviews only, so load the details by ID.
+            var order = (await GetOrders([orderNumber])).FirstOrDefault();
+
+            return order == null ? null! : (await GetOrder(order.Id))!;
         }
 
         #endregion
