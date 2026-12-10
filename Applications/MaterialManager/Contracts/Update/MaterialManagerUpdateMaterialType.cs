@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 using HomagConnect.Base.Contracts.AdditionalData;
 
@@ -41,11 +41,28 @@ public class MaterialManagerUpdateMaterialType
     [StringLength(50)]
     public string? DecorCode { get; set; } = null;
 
+    private string? _textureId;
+
     /// <summary>
-    /// Identifier associated with the decorative design.
+    /// Identifier of the texture of the material.
     /// </summary>
     [StringLength(50)]
-    public string? DecorId { get; set; } = null;
+    public string? TextureId
+    {
+        get => _textureId;
+        set => _textureId = value;
+    }
+
+    /// <summary>
+    /// Deprecated alias of <see cref="TextureId" />; both properties hold the same value.
+    /// </summary>
+    [StringLength(50)]
+    [Obsolete("use TextureId instead", false)]
+    public string? DecorId
+    {
+        get => _textureId;
+        set => _textureId = value;
+    }
 
     /// <summary>
     /// Name of the material's decorative design.
