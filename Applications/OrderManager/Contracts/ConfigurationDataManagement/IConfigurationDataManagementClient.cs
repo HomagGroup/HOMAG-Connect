@@ -1,5 +1,4 @@
-﻿
-using HomagConnect.OrderManager.Contracts.ConfigurationDataManagement.CustomTables;
+﻿using HomagConnect.OrderManager.Contracts.ConfigurationDataManagement.CustomTables;
 using HomagConnect.OrderManager.Contracts.ConfigurationDataManagement.ModuleAttributes;
 
 namespace HomagConnect.OrderManager.Contracts.ConfigurationDataManagement;

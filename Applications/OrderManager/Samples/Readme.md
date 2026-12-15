@@ -52,5 +52,9 @@
 		- [Retrieve the content of a custom table](CSharp/ConfigurationDataManagement/Actions/Readme.md#example-getcustomtabledata)
 	- Set custom table data
 		- [Replace the content of a custom table](CSharp/ConfigurationDataManagement/Actions/Readme.md#example-setcustomtabledata)
+	- Module attribute selections
+		- [Retrieve module attributes of a library](CSharp/ConfigurationDataManagement/Actions/Readme.md#example-getmoduleattributes)
+		- [Retrieve the structure of a module attribute's selections](CSharp/ConfigurationDataManagement/Actions/Readme.md#example-getmoduleattributeselectionstructure)
+		- [Read and replace the selections of a module attribute](CSharp/ConfigurationDataManagement/Actions/Readme.md#example-getmoduleattributeselectiondata-and-setmoduleattributeselectiondata)
 	- Synchronize custom tables
 		- [Synchronize a custom table with materialManager](CSharp/ConfigurationDataManagement/Actions/Readme.md#example-synccustomtable)
