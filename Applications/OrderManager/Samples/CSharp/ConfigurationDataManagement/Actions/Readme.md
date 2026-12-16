@@ -1,6 +1,8 @@
 # Configuration data management (cDM)
 
-With the HOMAG Connect Client, the custom tables of a configuration data management (cDM) library can be read and written for further programmatic evaluation. Custom tables are used, for example, to drive order configurators with external master data.
+With the HOMAG Connect Client, the custom tables and module attribute selections of a configuration data management (cDM) library can be read and written for further programmatic evaluation. Custom tables are used, for example, to drive order configurators with external master data.
+
+The methods of the [IConfigurationDataManagementClient](../../../../Contracts/ConfigurationDataManagement/IConfigurationDataManagementClient.cs) are grouped by topic: the custom table methods are defined in [IConfigurationDataManagementClient.CustomTables.cs](../../../../Contracts/ConfigurationDataManagement/IConfigurationDataManagementClient.CustomTables.cs) and the module attribute methods in [IConfigurationDataManagementClient.ModuleAttributes.cs](../../../../Contracts/ConfigurationDataManagement/IConfigurationDataManagementClient.ModuleAttributes.cs).
 
 #### Example GetLibraries
 
@@ -156,3 +158,5 @@ while (state?.State is CustomTableSyncState.Queued or CustomTableSyncState.Start
 `StartCustomTableSync` does not throw when the synchronization could not be started; check `State` and `ErrorTexts` instead. `GetCustomTableSyncState` returns the same type with the [state](../../../../Contracts/ConfigurationDataManagement/CustomTables/CustomTableSyncState.cs), the progress (0-100) and the error and warning texts; it throws when the correlation id is unknown.
 
 The sample code can be found at [OrderManager - Configuration data management sample](ConfigurationDataManagementSamples.cs).
+
+If you want to use postman we also provide the cDM requests, including the module attribute requests, in the [postman collection](<../../../Postman/Homag Connect orderManager.postman_collection.json>).

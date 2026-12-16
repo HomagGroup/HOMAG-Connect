@@ -58,3 +58,5 @@
 		- [Read and replace the selections of a module attribute](CSharp/ConfigurationDataManagement/Actions/Readme.md#example-getmoduleattributeselectiondata-and-setmoduleattributeselectiondata)
 	- Synchronize custom tables
 		- [Synchronize a custom table with materialManager](CSharp/ConfigurationDataManagement/Actions/Readme.md#example-synccustomtable)
+
+If you want to use postman we also provide a [postman collection](<Postman/Homag Connect orderManager.postman_collection.json>).
