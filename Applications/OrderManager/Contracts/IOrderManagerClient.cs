@@ -1,5 +1,6 @@
 ﻿using HomagConnect.Base.Contracts;
 using HomagConnect.OrderManager.Contracts.Customers;
+using HomagConnect.OrderManager.Contracts.ExternalOrders;
 using HomagConnect.OrderManager.Contracts.Import;
 using HomagConnect.OrderManager.Contracts.OrderItems;
 using HomagConnect.OrderManager.Contracts.Orders;
@@ -280,6 +281,21 @@ namespace HomagConnect.OrderManager.Contracts
         /// <param name="request">The data of the customer to create.</param>
         /// <returns>The created customer.</returns>
         Task<Customer> CreateCustomer(CreateCustomerRequest request);
+
+        #endregion
+
+        #region External orders
+
+        /// <summary>
+        /// Activate a session id of an external system. Creates an empty draft order bound to the session id
+        /// if none exists yet, otherwise reuses the existing draft order.
+        /// </summary>
+        /// <param name="request">The session id to activate.</param>
+        /// <remarks>
+        /// Fails with status 400 if the session id is empty or longer than 128 characters,
+        /// and with status 409 if the order bound to the session id is no longer a draft.
+        /// </remarks>
+        Task ActivateExternalOrderSession(ActivateExternalOrderSessionRequest request);
 
         #endregion
     }

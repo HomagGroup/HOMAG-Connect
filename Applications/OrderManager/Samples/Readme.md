@@ -44,6 +44,10 @@
 	- Delete customers
 		- [Delete customers by ids or numbers](CSharp/Customers/Actions/Readme.md#example-deletecustomersbycustomerids--deletecustomersbycustomernumbers)
 
+- External orders
+	- Activate session
+		- [Activate a session id of an external system](CSharp/ExternalOrders/Actions/Readme.md#example-activateexternalordersession)
+
 - Configuration data management (cDM)
 	- Get libraries and custom tables
 		- [Retrieve available libraries](CSharp/ConfigurationDataManagement/Actions/Readme.md)

@@ -9,6 +9,7 @@ using HomagConnect.Base.Extensions;
 using HomagConnect.Base.Services;
 using HomagConnect.OrderManager.Contracts;
 using HomagConnect.OrderManager.Contracts.Customers;
+using HomagConnect.OrderManager.Contracts.ExternalOrders;
 using HomagConnect.OrderManager.Contracts.Import;
 using HomagConnect.OrderManager.Contracts.OrderItems;
 using HomagConnect.OrderManager.Contracts.Orders;
@@ -23,6 +24,7 @@ namespace HomagConnect.OrderManager.Client
         private static readonly string _BaseRoute = "api/orderManager";
         private static readonly string _OrderRoute = $"{_BaseRoute}/orders";
         private static readonly string _CustomerRoute = $"{_BaseRoute}/customers";
+        private static readonly string _ExternalOrderRoute = $"{_OrderRoute}/external";
 
         /// <inheritdoc />
         public OrderManagerClient(HttpClient client) : base(client) { }
@@ -617,6 +619,21 @@ namespace HomagConnect.OrderManager.Client
             var responseObject = JsonConvert.DeserializeObject<Customer>(result, SerializerSettings.Default);
 
             return responseObject ?? throw new InvalidOperationException("Failed to deserialize the created customer.");
+        }
+
+        #endregion
+
+        #region External orders
+
+        /// <inheritdoc />
+        public async Task ActivateExternalOrderSession(ActivateExternalOrderSessionRequest request)
+        {
+            if (request == null)
+            {
+                throw new ArgumentNullException(nameof(request));
+            }
+
+            await PostObject(new Uri($"{_ExternalOrderRoute}/sessions/activate", UriKind.Relative), request);
         }
 
         #endregion
