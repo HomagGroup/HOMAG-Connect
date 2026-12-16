@@ -40,7 +40,6 @@ public class MaterialConstraintCoverageTests
 
     [TestMethod]
     [DynamicData(nameof(ReviewedShapes))]
-    [TemporaryDisabledOnServer(2026, 12, 15, "DF-Material")]
     public void PublicShape_HasReviewedMappingOrExplicitDisposition(Type type, string reviewed)
     {
         type.GetProperties().Select(property => property.Name)
@@ -63,10 +62,9 @@ public class MaterialConstraintCoverageTests
     [DataRow(typeof(EdgebandTypeAllocation), "AllocatedLength Customer EdgebandCode Order Project UsedLength UnitSystem")]
     [DataRow(typeof(StorageLocation), "Barcode LocationId Name LocationType")]
     [DataRow(typeof(Workstation), "Id Name Type Group")]
-    [DataRow(typeof(AdditionalDataEntity), "AdditionalProperties Category DownloadFileName DownloadUri Id Name Previews Type Source")]
+    [DataRow(typeof(AdditionalDataEntity), "AdditionalProperties Category DownloadFileName DownloadUri Id Name IsPrimary Previews Type Source")]
     [DataRow(typeof(AdditionalDataTexture), "Grain Length Type Width UnitSystem")]
-    [DataRow(typeof(AdditionalDataPreview), "Size Uri")]
-    [TemporaryDisabledOnServer(2026, 12, 15, "DF-Material")]
+    [DataRow(typeof(AdditionalDataPreview), "Size Uri")]    
     public void ReadOnlyAndNestedShapes_HaveExplicitDispositions(Type type, string reviewed)
     {
         type.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
@@ -102,12 +100,12 @@ public class MaterialConstraintCoverageTests
         yield return
         [
             typeof(BoardType),
-            "AdditionalProperties LastUsed UnitSystem MaterialCode Thickness MaterialCategory CoatingCategory StandardQuality MaterialLastUsed BoardCode Width Length Grain Costs Density DensityOrCategoryTypical BoardTypeType ManufacturerName ProductName ArticleNumber DecorCode DecorName Gtin EmbossingTop EmbossingBottom TextureId DecorId ExternalId ExternalSystemId TotalQuantityAvailableWarningLimit TotalAreaAvailableWarningLimit OptimizeAgainstInfinite LockedForOptimization LockedForConfiguration OrderDemand TotalQuantityInInventory TotalQuantityAllocated TotalQuantityAvailable TotalValueInInventory TotalAreaInInventory TotalAreaAllocated TotalAreaAvailable InsufficientInventory Barcode MaterialParameterForOptimization BoardParameterForOptimization Comments Thumbnail PrimaryImage"
+            "AdditionalProperties LastUsed UnitSystem MaterialCode Thickness MaterialCategory CoatingCategory StandardQuality MaterialLastUsed BoardCode Width Length Grain Costs Density DensityOrCategoryTypical BoardTypeType ManufacturerName ProductName ArticleNumber DecorCode DecorName Gtin EmbossingTop EmbossingBottom TextureId DecorId ExternalId ExternalSystemId TotalQuantityAvailableWarningLimit TotalAreaAvailableWarningLimit OptimizeAgainstInfinite LockedForOptimization LockedForConfiguration OrderDemand TotalQuantityInInventory TotalQuantityAllocated TotalQuantityAvailable TotalValueInInventory TotalAreaInInventory TotalAreaAllocated TotalAreaAvailable InsufficientInventory Barcode MaterialParameterForOptimization BoardParameterForOptimization Comments Thumbnail"
         ];
         yield return
         [
             typeof(EdgebandType),
-            "LastUsed UnitSystem ExtensionData EdgebandCode ExternalSystemId Height Thickness DefaultLength Costs MaterialCategory Process Lasertec Airtec ProtectionFilmThickness FunctionLayerThickness TechnologyMacro MachineTechnologyMacro ManufacturerName DecorName ProductName DecorCode TextureId DecorId DecorEmbossingCode ArticleNumber Gtin ExternalId TotalQuantityAvailableWarningLimit TotalLengthAvailableWarningLimit TotalQuantityAvailable TotalLengthAvailable InsufficientInventory Comments Thumbnail PrimaryImage"
+            "LastUsed UnitSystem ExtensionData EdgebandCode ExternalSystemId Height Thickness DefaultLength Costs MaterialCategory Process Lasertec Airtec ProtectionFilmThickness FunctionLayerThickness TechnologyMacro MachineTechnologyMacro ManufacturerName DecorName ProductName DecorCode TextureId DecorId DecorEmbossingCode ArticleNumber Gtin ExternalId TotalQuantityAvailableWarningLimit TotalLengthAvailableWarningLimit TotalQuantityAvailable TotalLengthAvailable InsufficientInventory Comments Thumbnail"
         ];
         yield return [typeof(BoardEntity), "BoardType Comments CreationDate Id Length Location ManagementType Quantity Width"];
         yield return [typeof(BoardTypeAllocation), "BoardCode Quantity AdditionalData AdditionalProperties Comments CreatedAt CreatedBy Name Source Workstation"];
