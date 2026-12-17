@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 
 using HomagConnect.OrderManager.Contracts.ConfigurationDataManagement;
 using HomagConnect.OrderManager.Contracts.ConfigurationDataManagement.CustomTables;
+using HomagConnect.OrderManager.Contracts.ConfigurationDataManagement.ModuleAttributes;
 
 namespace HomagConnect.OrderManager.Samples.ConfigurationDataManagement.Actions
 {
@@ -134,6 +135,72 @@ namespace HomagConnect.OrderManager.Samples.ConfigurationDataManagement.Actions
             };
 
             var result = await configurationDataManagement.SetCustomTableData(libraryId, customTableId, request);
+
+            return result;
+        }
+
+        /// <summary>
+        /// Get the list of module attributes of a library.
+        /// </summary>
+        /// <param name="configurationDataManagement"></param>
+        public static async Task<IEnumerable<ModuleAttributeOverview>> GetModuleAttributes(IConfigurationDataManagementClient configurationDataManagement)
+        {
+            var libraryId = "Default";
+
+            var moduleAttributes = await configurationDataManagement.GetModuleAttributes(libraryId);
+
+            return moduleAttributes;
+        }
+
+        /// <summary>
+        /// Read the structure (column definitions) of the selections of a module attribute.
+        /// </summary>
+        /// <param name="configurationDataManagement"></param>
+        public static async Task<ModuleAttributeSelectionStructure?> GetModuleAttributeSelectionStructure(IConfigurationDataManagementClient configurationDataManagement)
+        {
+            var libraryId = "Default";
+            var attributeId = "mod_Color";
+
+            var structure = await configurationDataManagement.GetModuleAttributeSelectionStructure(libraryId, attributeId);
+
+            return structure;
+        }
+
+        /// <summary>
+        /// Read the current selections of a module attribute, add a new one, and write them back using the ETag
+        /// so a concurrent change is not overwritten.
+        /// </summary>
+        /// <param name="configurationDataManagement"></param>
+        public static async Task<SetModuleAttributeSelectionDataResult?> AddModuleAttributeSelection(IConfigurationDataManagementClient configurationDataManagement)
+        {
+            var libraryId = "Default";
+            var attributeId = "mod_Color";
+
+            var current = await configurationDataManagement.GetModuleAttributeSelectionData(libraryId, attributeId);
+
+            if (current == null)
+            {
+                return null;
+            }
+
+            current.Rows.Add(new CustomTableRow
+            {
+                // RowId omitted => a new id is generated.
+                Cells =
+                [
+                    new CustomTableCell { ColumnId = "value", Value = "NEWCOLOR" },
+                    new CustomTableCell { ColumnId = "name", Value = "New color" }
+                ]
+            });
+
+            var request = new SetModuleAttributeSelectionDataRequest
+            {
+                // Rows that are not part of the request are removed, so always send the complete list.
+                ETag = current.ETag,
+                Rows = current.Rows
+            };
+
+            var result = await configurationDataManagement.SetModuleAttributeSelectionData(libraryId, attributeId, request);
 
             return result;
         }
