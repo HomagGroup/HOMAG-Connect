@@ -295,7 +295,7 @@ namespace HomagConnect.OrderManager.Contracts
         /// Fails with status 400 if the session id is empty or longer than 128 characters,
         /// and with status 409 if the order bound to the session id is no longer a draft.
         /// </remarks>
-        Task ActivateExternalOrderSession(ActivateExternalOrderSessionRequest request);
+        Task ActivateExternalOrderSession(ActivateSessionRequest request);
 
         #endregion
     }

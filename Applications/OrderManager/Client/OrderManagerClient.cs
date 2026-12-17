@@ -626,7 +626,7 @@ namespace HomagConnect.OrderManager.Client
         #region External orders
 
         /// <inheritdoc />
-        public async Task ActivateExternalOrderSession(ActivateExternalOrderSessionRequest request)
+        public async Task ActivateExternalOrderSession(ActivateSessionRequest request)
         {
             if (request == null)
             {
