@@ -988,6 +988,117 @@
 					]
 				},
 				{
+					"name": "ModuleAttributes",
+					"item": [
+						{
+							"name": "GetModuleAttributes",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{ConnectHost}}/api/orderManager/configurationDataManagement/libraries/{{libraryId}}/moduleAttributes",
+									"host": [
+										"{{ConnectHost}}"
+									],
+									"path": [
+										"api",
+										"orderManager",
+										"configurationDataManagement",
+										"libraries",
+										"{{libraryId}}",
+										"moduleAttributes"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GetModuleAttributeSelectionStructure",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{ConnectHost}}/api/orderManager/configurationDataManagement/libraries/{{libraryId}}/moduleAttributes/{{attributeId}}/selections/structure",
+									"host": [
+										"{{ConnectHost}}"
+									],
+									"path": [
+										"api",
+										"orderManager",
+										"configurationDataManagement",
+										"libraries",
+										"{{libraryId}}",
+										"moduleAttributes",
+										"{{attributeId}}",
+										"selections",
+										"structure"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GetModuleAttributeSelectionData",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{ConnectHost}}/api/orderManager/configurationDataManagement/libraries/{{libraryId}}/moduleAttributes/{{attributeId}}/selections/data",
+									"host": [
+										"{{ConnectHost}}"
+									],
+									"path": [
+										"api",
+										"orderManager",
+										"configurationDataManagement",
+										"libraries",
+										"{{libraryId}}",
+										"moduleAttributes",
+										"{{attributeId}}",
+										"selections",
+										"data"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "SetModuleAttributeSelectionData",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"eTag\": \"rows-v1\",\r\n    \"rows\": [\r\n        {\r\n            \"rowId\": \"42\",\r\n            \"cells\": [\r\n                {\r\n                    \"columnId\": \"value\",\r\n                    \"value\": \"WHITE\"\r\n                }\r\n            ]\r\n        },\r\n        {\r\n            \"cells\": [\r\n                {\r\n                    \"columnId\": \"value\",\r\n                    \"value\": \"BLUE\"\r\n                }\r\n            ]\r\n        }\r\n    ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{ConnectHost}}/api/orderManager/configurationDataManagement/libraries/{{libraryId}}/moduleAttributes/{{attributeId}}/selections/data",
+									"host": [
+										"{{ConnectHost}}"
+									],
+									"path": [
+										"api",
+										"orderManager",
+										"configurationDataManagement",
+										"libraries",
+										"{{libraryId}}",
+										"moduleAttributes",
+										"{{attributeId}}",
+										"selections",
+										"data"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
 					"name": "GetLibraries",
 					"request": {
 						"method": "GET",

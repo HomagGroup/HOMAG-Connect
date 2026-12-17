@@ -1,9 +1,7 @@
 using System.Net;
-using System.Text;
 
 using HomagConnect.Base.Contracts.Exceptions;
 using HomagConnect.Base.TestBase.Attributes;
-using HomagConnect.OrderManager.Client;
 using HomagConnect.OrderManager.Contracts.ConfigurationDataManagement.CustomTables;
 
 using Newtonsoft.Json;
@@ -13,16 +11,142 @@ namespace HomagConnect.OrderManager.Tests.ConfigurationDataManagement
 {
     [TestClass]
     [UnitTest("OrderManager.ConfigurationDataManagement")]
-    public sealed class ConfigurationDataManagementClientSyncTests
+    public sealed class ConfigurationDataManagementClientCustomTablesTests
     {
+        private const string _BaseRoute = "https://connect.example.com/api/orderManager/configurationDataManagement/libraries/my%20lib/customTables";
+
         public TestContext TestContext { get; set; } = null!;
+
+        [TestMethod]
+        public async Task GetCustomTables_SendsGetWithEscapedLibrary_ReturnsOverview()
+        {
+            // Arrange
+            var handler = new StubHandler(HttpStatusCode.OK, "[{\"id\":\"ct1\",\"name\":\"Colors\",\"description\":\"All colors\"}]");
+            var client = handler.CreateClient();
+
+            // Act
+            var result = (await client.GetCustomTables("my lib")).Single();
+
+            // Assert
+            Assert.IsNotNull(handler.Request);
+            Assert.AreEqual(HttpMethod.Get, handler.Request.Method);
+            Assert.AreEqual(_BaseRoute, handler.Request.RequestUri!.AbsoluteUri);
+            Assert.AreEqual("ct1", result.Id);
+            Assert.AreEqual("Colors", result.Name);
+            Assert.AreEqual("All colors", result.Description);
+        }
+
+        [TestMethod]
+        public async Task GetCustomTables_NullResponse_ReturnsEmpty()
+        {
+            // Arrange
+            var handler = new StubHandler(HttpStatusCode.OK, "null");
+            var client = handler.CreateClient();
+
+            // Act
+            var result = await client.GetCustomTables("lib");
+
+            // Assert
+            Assert.IsEmpty(result);
+        }
+
+        [TestMethod]
+        public async Task GetCustomTableStructure_SendsGetWithEscapedValues_ReturnsColumns()
+        {
+            // Arrange
+            var handler = new StubHandler(HttpStatusCode.OK, "{\"customTableId\":\"table/1\",\"name\":\"Colors\",\"columns\":[{\"id\":\"value\",\"name\":\"Value\",\"type\":\"Text\",\"isInput\":true}],\"allInputEntriesMustBeUnique\":true,\"eTag\":\"structure-v1\"}");
+            var client = handler.CreateClient();
+
+            // Act
+            var result = await client.GetCustomTableStructure("my lib", "table/1");
+
+            // Assert
+            Assert.IsNotNull(handler.Request);
+            Assert.AreEqual(HttpMethod.Get, handler.Request.Method);
+            Assert.AreEqual(_BaseRoute + "/table%2F1/structure", handler.Request.RequestUri!.AbsoluteUri);
+            Assert.IsNotNull(result);
+            Assert.AreEqual("table/1", result.CustomTableId);
+            Assert.AreEqual("value", result.Columns.Single().Id);
+            Assert.AreEqual(CustomTableColumnType.Text, result.Columns.Single().Type);
+            Assert.IsTrue(result.Columns.Single().IsInput);
+            Assert.IsTrue(result.AllInputEntriesMustBeUnique);
+            Assert.AreEqual("structure-v1", result.ETag);
+        }
+
+        [TestMethod]
+        public async Task GetCustomTableData_SendsGetWithEscapedValues_ReturnsRows()
+        {
+            // Arrange
+            var handler = new StubHandler(HttpStatusCode.OK, "{\"customTableId\":\"table/1\",\"rows\":[{\"rowId\":\"42\",\"cells\":[{\"columnId\":\"value\",\"value\":\"WHITE\"}]}],\"eTag\":\"rows-v1\"}");
+            var client = handler.CreateClient();
+
+            // Act
+            var result = await client.GetCustomTableData("my lib", "table/1");
+
+            // Assert
+            Assert.IsNotNull(handler.Request);
+            Assert.AreEqual(HttpMethod.Get, handler.Request.Method);
+            Assert.AreEqual(_BaseRoute + "/table%2F1/data", handler.Request.RequestUri!.AbsoluteUri);
+            Assert.IsNotNull(result);
+            Assert.AreEqual("table/1", result.CustomTableId);
+            Assert.AreEqual("rows-v1", result.ETag);
+            Assert.AreEqual("42", result.Rows.Single().RowId);
+            Assert.AreEqual("WHITE", result.Rows.Single().Cells.Single().Value);
+        }
+
+        [TestMethod]
+        public async Task GetCustomTableData_NotFound_Throws()
+        {
+            // Arrange
+            var handler = new StubHandler(HttpStatusCode.NotFound, "{\"type\":\"ProblemDetailsException\",\"title\":\"Not found\",\"status\":404}", "application/problem+json");
+            var client = handler.CreateClient();
+
+            // Act
+            var exception = await Assert.ThrowsExactlyAsync<ProblemDetailsException>(() => client.GetCustomTableData("lib", "missing"));
+
+            // Assert
+            Assert.AreEqual("Not found", exception.Title);
+        }
+
+        [TestMethod]
+        public async Task SetCustomTableData_SendsPutWithRequestBody_ReturnsResult()
+        {
+            // Arrange
+            var handler = new StubHandler(HttpStatusCode.OK, "{\"succeeded\":false,\"message\":\"Invalid\",\"invalidRows\":[{\"rowId\":\"42\",\"cells\":[{\"columnId\":\"value\",\"value\":\"bad\",\"isValid\":false,\"message\":\"Invalid value\"}]}]}");
+            var client = handler.CreateClient();
+            var request = new SetCustomTableDataRequest
+            {
+                ETag = "rows-v1",
+                Rows =
+                [
+                    new CustomTableRow { RowId = "42", Cells = [new CustomTableCell { ColumnId = "value", Value = "bad" }] },
+                    new CustomTableRow { Cells = [new CustomTableCell { ColumnId = "value", Value = "BLUE" }] }
+                ]
+            };
+
+            // Act
+            var result = await client.SetCustomTableData("my lib", "table/1", request);
+
+            // Assert
+            Assert.IsNotNull(handler.Request);
+            Assert.AreEqual(HttpMethod.Put, handler.Request.Method);
+            Assert.AreEqual(_BaseRoute + "/table%2F1/data", handler.Request.RequestUri!.AbsoluteUri);
+            var body = JObject.Parse(handler.Body!);
+            Assert.AreEqual("rows-v1", (string?)body["eTag"]);
+            Assert.AreEqual("42", (string?)body["rows"]?[0]?["rowId"]);
+            Assert.AreEqual("BLUE", (string?)body["rows"]?[1]?["cells"]?[0]?["value"]);
+            Assert.IsFalse(result.Succeeded);
+            Assert.AreEqual("Invalid", result.Message);
+            Assert.AreEqual("42", result.InvalidRows.Single().RowId);
+            Assert.AreEqual("Invalid value", result.InvalidRows.Single().Cells.Single().Message);
+        }
 
         [TestMethod]
         public async Task StartCustomTableSync_SendsPostWithEscapedValues_ReturnsResult()
         {
             // Arrange
             var handler = new StubHandler(HttpStatusCode.OK, "{\"State\":\"Queued\",\"CorrelationId\":\"c1\"}");
-            var client = CreateClient(handler);
+            var client = handler.CreateClient();
 
             // Act
             var result = await client.StartCustomTableSync("my lib", "table/1");
@@ -40,7 +164,7 @@ namespace HomagConnect.OrderManager.Tests.ConfigurationDataManagement
         {
             // Arrange
             var handler = new StubHandler(HttpStatusCode.OK, "{\"State\":\"Error\",\"ErrorTexts\":[\"Not linked\"]}");
-            var client = CreateClient(handler);
+            var client = handler.CreateClient();
 
             // Act
             var result = await client.StartCustomTableSync("lib", "table");
@@ -57,7 +181,7 @@ namespace HomagConnect.OrderManager.Tests.ConfigurationDataManagement
         {
             // Arrange
             var handler = new StubHandler(HttpStatusCode.NotFound, "{\"type\":\"ProblemDetailsException\",\"title\":\"Library not found\",\"status\":404}", "application/problem+json");
-            var client = CreateClient(handler);
+            var client = handler.CreateClient();
 
             // Act
             var exception = await Assert.ThrowsExactlyAsync<ProblemDetailsException>(() => client.StartCustomTableSync("unknown", "table"));
@@ -71,7 +195,7 @@ namespace HomagConnect.OrderManager.Tests.ConfigurationDataManagement
         {
             // Arrange
             var handler = new StubHandler(HttpStatusCode.OK, "{\"State\":\"Succeeded\",\"CorrelationId\":\"c/1\",\"LibraryId\":\"lib\",\"CustomTableId\":\"ct\",\"DataSource\":\"Edgebands\",\"Progress\":100,\"ProgressInfo\":\"Done\",\"ErrorTexts\":[],\"WarningTexts\":[\"w\"]}");
-            var client = CreateClient(handler);
+            var client = handler.CreateClient();
 
             // Act
             var result = await client.GetCustomTableSyncState("my lib", "table/1", "c/1");
@@ -92,7 +216,7 @@ namespace HomagConnect.OrderManager.Tests.ConfigurationDataManagement
         {
             // Arrange
             var handler = new StubHandler(HttpStatusCode.NotFound, "{\"type\":\"ProblemDetailsException\",\"title\":\"Not found\",\"status\":404}", "application/problem+json");
-            var client = CreateClient(handler);
+            var client = handler.CreateClient();
 
             // Act
             var result = await client.GetCustomTableSyncState("lib", "table", "unknown");
@@ -106,7 +230,7 @@ namespace HomagConnect.OrderManager.Tests.ConfigurationDataManagement
         {
             // Arrange
             var handler = new StubHandler(HttpStatusCode.InternalServerError, "{\"type\":\"ProblemDetailsException\",\"title\":\"Server error\",\"status\":500}", "application/problem+json");
-            var client = CreateClient(handler);
+            var client = handler.CreateClient();
 
             // Act
             var exception = await Assert.ThrowsExactlyAsync<ProblemDetailsException>(() => client.GetCustomTableSyncState("lib", "table", "c1"));
@@ -218,26 +342,6 @@ namespace HomagConnect.OrderManager.Tests.ConfigurationDataManagement
             Assert.AreEqual(CustomTableSyncDataSource.Default, result.DataSource);
             Assert.IsEmpty(result.ErrorTexts);
             Assert.IsEmpty(result.WarningTexts);
-        }
-
-        private static ConfigurationDataManagementClient CreateClient(HttpMessageHandler handler)
-        {
-            return new ConfigurationDataManagementClient(new HttpClient(handler) { BaseAddress = new Uri("https://connect.example.com") });
-        }
-
-        private sealed class StubHandler(HttpStatusCode statusCode, string content, string mediaType = "application/json") : HttpMessageHandler
-        {
-            public HttpRequestMessage? Request { get; private set; }
-
-            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-            {
-                Request = request;
-
-                return Task.FromResult(new HttpResponseMessage(statusCode)
-                {
-                    Content = new StringContent(content, Encoding.UTF8, mediaType)
-                });
-            }
         }
     }
 }
