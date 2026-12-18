@@ -21,8 +21,10 @@ namespace HomagConnect.MaterialAssist.Contracts.Boards
         /// <summary>
         /// Delete a board entities from the inventory by their ids (#).
         /// </summary>
-        /// <param name="ids"></param>
+        /// <param name="ids">The ids (#) of the board entities. Empty values and duplicates are ignored.</param>
         /// <returns></returns>
+        /// <remarks>Many ids are sent in several requests.</remarks>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="ids" /> is null.</exception>
         Task DeleteBoardEntities(IEnumerable<string> ids);
 
         #endregion Delete
@@ -32,17 +34,37 @@ namespace HomagConnect.MaterialAssist.Contracts.Boards
         /// <summary>
         /// Get all board entities from the inventory.
         /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 board entities. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetBoardEntities(int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<BoardEntity>?> GetBoardEntities();
+
+        /// <summary>
+        /// Get the board entities from the inventory paginated.
+        /// </summary>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<BoardEntity>?> GetBoardEntities(int take, int skip = 0);
-        
+
+        /// <summary>
+        /// Get all board entities from the inventory changed since a specific date.
+        /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 board entities. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetBoardEntities(DateTimeOffset, int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<BoardEntity>?> GetBoardEntities(DateTimeOffset changedSince);
+
         /// <summary>
         /// Get only the board entities from the inventory changed since a specific date.
         /// </summary>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<BoardEntity>?> GetBoardEntities(DateTimeOffset changedSince, int take, int skip = 0);
 
         /// <summary>
         /// Get board entity by id (#).
         /// </summary>
-        /// <param name="code"></param>
+        /// <param name="code">The id (#) of the board entity.</param>
         /// <returns></returns>
         Task<BoardEntity?> GetBoardEntityByCode(string code);
 

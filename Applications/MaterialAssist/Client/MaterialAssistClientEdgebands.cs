@@ -119,14 +119,18 @@ public class MaterialAssistClientEdgebands : ServiceBase, IMaterialAssistClientE
     /// <inheritdoc />
     public async Task DeleteEdgebandEntity(IEnumerable<string> ids)
     {
-        var url = $"{_BaseRouteMaterialAssist}";
+        if (ids == null)
+        {
+            throw new ArgumentNullException(nameof(ids));
+        }
 
-        var edgebandCodes = new StringBuilder("?");
-        edgebandCodes.Append(string.Join("&", ids.Select(id => $"{_Id}={Uri.EscapeDataString(id)}")));
+        var filteredIds = ids.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
 
-        url += edgebandCodes;
-
-        await DeleteObject(new Uri(url, UriKind.Relative));
+        // Many ids are sent in several requests so that the URL stays within the supported length.
+        foreach (var url in CreateUrls(filteredIds, _Id))
+        {
+            await DeleteObject(new Uri(url, UriKind.Relative));
+        }
     }
 
     #endregion Delete
@@ -148,10 +152,23 @@ public class MaterialAssistClientEdgebands : ServiceBase, IMaterialAssistClientE
     #region Read
 
     /// <inheritdoc />
+    public async Task<IEnumerable<EdgebandEntity>?> GetEdgebandEntities()
+    {
+        return await RequestEnumerable<EdgebandEntity>(new Uri(_BaseRouteMaterialAssist, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
     public async Task<IEnumerable<EdgebandEntity>?> GetEdgebandEntities(int take, int skip = 0)
     {
         var url = $"{_BaseRouteMaterialAssist}?take={take}&skip={skip}";
 
+        return await RequestEnumerable<EdgebandEntity>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<EdgebandEntity>?> GetEdgebandEntities(DateTimeOffset changedSince)
+    {
+        var url = $"{_BaseRouteMaterialAssist}?changedSince={Uri.EscapeDataString(changedSince.ToString("o"))}";
         return await RequestEnumerable<EdgebandEntity>(new Uri(url, UriKind.Relative));
     }
 
