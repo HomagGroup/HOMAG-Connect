@@ -12,7 +12,7 @@ var client = new MaterialManagerClientMaterialEdgebands(subscriptionId, authoriz
 // Define the edgebandCode you want to retrieve data for (string):
 var edgebandCode = "ABS_Abruzzo_colore_1.00_100.0_HM";
 
-var edgebandType = client.GetEdgebandTypeByEdgebandCode(edgebandCode);
+var edgebandType = await client.GetEdgebandTypeByEdgebandCode(edgebandCode);
 ```
 
 ```csharp
@@ -21,19 +21,21 @@ var client = new MaterialManagerClientMaterialEdgebands(subscriptionId, authoriz
 // Define the edgebandCode you want to retrieve data for including details(string):
 var edgebandCode = "ABS_Abruzzo_colore_1.00_100.0_HM";
 
-var edgebandType = client.GetEdgebandTypeByEdgebandCodeIncludingDetails(edgebandCode);
+var edgebandType = await client.GetEdgebandTypeByEdgebandCodeIncludingDetails(edgebandCode);
 ```
 
 ```csharp
 var client = new MaterialManagerClientMaterialEdgebands(subscriptionId, authorizationKey);
 
-var tapioMachines = client.GetEdgebandTypes();
+// Returns up to 100,000 edgeband types. Use GetEdgebandTypes(take, skip) to read more in pages.
+var edgebandTypes = await client.GetEdgebandTypes();
 ```
 
 ```csharp
 var client = new MaterialManagerClientMaterialEdgebands(subscriptionId, authorizationKey);
 
-var tapioMachines = client.GetEdgebandTypesIncludingDetails();
+// Returns up to 100,000 edgeband types. Use GetEdgebandTypesIncludingDetails(take, skip) to read more in pages.
+var edgebandTypes = await client.GetEdgebandTypesIncludingDetails();
 ```
 
 ```csharp
@@ -42,7 +44,7 @@ var client = new MaterialManagerClientMaterialEdgebands(subscriptionId, authoriz
 //Define the edgebandCodes you want to retrieve data for in a list
 var edgebandCodes = new List<string> { "ABS_Abruzzo_colore_1.00_100.0_HM", "ACR_Buche_mit_Silberstreifen_2.00_43.0_HM" };
 
-var tapioMachines = materialManager.GetEdgebandTypesByEdgebandCodes(edgebandCodes);
+var edgebandTypes = await client.GetEdgebandTypesByEdgebandCodes(edgebandCodes);
 ```
 
 ```csharp
@@ -51,7 +53,7 @@ var client = new MaterialManagerClientMaterialEdgebands(subscriptionId, authoriz
 //Define the edgebandCodes you want to retrieve data for including details in a list
 var edgebandCodes = new List<string> { "ABS_Abruzzo_colore_1.00_100.0_HM", "ACR_Buche_mit_Silberstreifen_2.00_43.0_HM" };
 
-var tapioMachines = materialManager.GetEdgebandTypesByEdgebandCodesIncludingDetails(edgebandCodes);
+var edgebandTypes = await client.GetEdgebandTypesByEdgebandCodesIncludingDetails(edgebandCodes);
 ```
 
 ## GetInventoryHistory

@@ -5,10 +5,26 @@ It is also possible to get storage locations and workstations.
 <strong>Example:</strong>
 
 ```csharp
+//GetAll
+
 var client = new MaterialAssistClientEdgebands(subscriptionId, authorizationKey);
 
-int take = 100000;
-int skip = 0;
+// Returns up to 100,000 edgeband entities.
+var edgebandEntities = await client.GetEdgebandEntities();
+
+foreach (var edgebandEntity in edgebandEntities ?? [])
+{
+    Console.WriteLine($"Edgeband entity ID: {edgebandEntity.Id}");
+}
+```
+
+```csharp
+//GetAll in pages, for inventories with more than 100,000 edgeband entities
+
+var client = new MaterialAssistClientEdgebands(subscriptionId, authorizationKey);
+
+const int take = 10000;
+var skip = 0;
 
 var allEdgebandEntities = new List<EdgebandEntity>();
 
@@ -16,14 +32,11 @@ IList<EdgebandEntity> edgebandEntities;
 
 do
 {
-    edgebandEntities = await materialAssist.GetEdgebandEntities(take, skip).ToListAsync();
+    edgebandEntities = await client.GetEdgebandEntities(take, skip).ToListAsync() ?? [];
+    allEdgebandEntities.AddRange(edgebandEntities);
+    skip += take;
 
 } while (edgebandEntities.Count == take);
-
-foreach (var edgebandEntity in allEdgebandEntities)
-{
-    Console.WriteLine($"Edgeband entity ID: {edgebandEntity.Id}");
-}
 ```
 
 ```csharp
