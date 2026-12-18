@@ -352,9 +352,8 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
 
         ValidateRequiredProperties(edgebandTypeUpdate, recursive: true);
 
-        var (uri, json) = UpdateHelpers.PrepareUpdatePayload(_BaseRoute, _EdgebandCode, edgebandCode, edgebandTypeUpdate);
+        var (uri, json) = UpdateHelpers.PrepareKeyedUpdatePayload(_BaseRoute, edgebandCode, edgebandTypeUpdate);
 
-        // reuse shared multipart logic
         return await UpdateHelpers.SendMultipartPatchAsync<EdgebandType>(request => SendRequestAsync(request), uri, json, fileReferences, nameof(edgebandTypeUpdate)).ConfigureAwait(false);
     }
 

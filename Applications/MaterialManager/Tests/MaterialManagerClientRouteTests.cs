@@ -70,18 +70,22 @@ public class MaterialManagerClientRouteTests
 
     [TestMethod]
     [UnitTest("MaterialManager.Material")]
-    public async Task UpdateBoardType_WithMultipart_UsesKeyedRoute()
+    public async Task UpdateTypes_WithMultipart_UseKeyedRoutes()
     {
         using var handler = new RequestCaptureHandler((_, _) => "{}");
         using var httpClient = CreateHttpClient(handler);
         var boards = new MaterialManagerClientMaterialBoards(httpClient);
+        var edgebands = new MaterialManagerClientMaterialEdgebands(httpClient);
 
         await boards.UpdateBoardType("BOARD 001", new MaterialManagerUpdateBoardType(), []);
+        await edgebands.UpdateEdgebandType("EDGE/001", new MaterialManagerUpdateEdgebandType(), []);
 
-        var request = handler.Requests.Single();
-        request.Method.ShouldBe(HttpMethod.Patch);
-        request.RequestUri!.AbsolutePath.ShouldBe("/api/materialManager/materials/boards/BOARD%20001");
-        request.RequestUri.Query.ShouldBeEmpty();
+        handler.Requests.ShouldAllBe(request => request.Method == HttpMethod.Patch && request.RequestUri!.Query == string.Empty);
+        handler.Requests.Select(request => request.RequestUri!.AbsolutePath).ShouldBe(
+        [
+            "/api/materialManager/materials/boards/BOARD%20001",
+            "/api/materialManager/materials/edgebands/EDGE%2F001"
+        ]);
     }
 
     [TestMethod]
