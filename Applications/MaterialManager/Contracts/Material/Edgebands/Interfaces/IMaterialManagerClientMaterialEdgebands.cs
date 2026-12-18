@@ -56,6 +56,7 @@ namespace HomagConnect.MaterialManager.Contracts.Material.Edgebands.Interfaces
         /// <param name="project"></param>
         /// <param name="edgebandCode"></param>
         /// <returns></returns>
+        /// <exception cref="KeyNotFoundException">Thrown when no allocation matches the given values.</exception>
         Task<EdgebandTypeAllocation> GetEdgebandTypeAllocation(string order, string customer, string project, string edgebandCode);
 
         /// <summary>
@@ -98,11 +99,31 @@ namespace HomagConnect.MaterialManager.Contracts.Material.Edgebands.Interfaces
         /// <summary>
         /// Gets all edgebands.
         /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 edgeband types. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetEdgebandTypes(int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<EdgebandType>?> GetEdgebandTypes();
+
+        /// <summary>
+        /// Gets the edgebands paginated.
+        /// </summary>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<EdgebandType>?> GetEdgebandTypes(int take, int skip = 0);
+
+        /// <summary>
+        /// Gets all edgeband types changed since the given date.
+        /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 edgeband types. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetEdgebandTypes(DateTimeOffset, int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<EdgebandType>?> GetEdgebandTypes(DateTimeOffset changedSince);
 
         /// <summary>
         /// Gets only the edgeband types changed since the given date.
         /// </summary>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<EdgebandType>?> GetEdgebandTypes(DateTimeOffset changedSince, int take, int skip = 0);
 
         /// <summary>
@@ -139,11 +160,31 @@ namespace HomagConnect.MaterialManager.Contracts.Material.Edgebands.Interfaces
         /// <summary>
         /// Gets all edgebands including details.
         /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 edgeband types. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetEdgebandTypesIncludingDetails(int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<EdgebandTypeDetails>?> GetEdgebandTypesIncludingDetails();
+
+        /// <summary>
+        /// Gets the edgebands paginated including details.
+        /// </summary>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<EdgebandTypeDetails>?> GetEdgebandTypesIncludingDetails(int take, int skip = 0);
+
+        /// <summary>
+        /// Gets all edgeband types changed since the given date including details.
+        /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 edgeband types. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetEdgebandTypesIncludingDetails(DateTimeOffset, int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<EdgebandTypeDetails>?> GetEdgebandTypesIncludingDetails(DateTimeOffset changedSince);
 
         /// <summary>
         /// Gets only the edgeband types changed since the given date including details.
         /// </summary>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<EdgebandTypeDetails>?> GetEdgebandTypesIncludingDetails(DateTimeOffset changedSince, int take, int skip = 0);
 
         /// <summary>

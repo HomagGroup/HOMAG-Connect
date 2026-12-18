@@ -20,6 +20,24 @@ namespace HomagConnect.MaterialManager.Client
             return (new Uri(url, UriKind.Relative), json);
         }
 
+        public static (Uri Uri, string Json) PrepareKeyedUpdatePayload(string baseRoute, string code, object update)
+        {
+            if (update == null)
+            {
+                throw new ArgumentNullException(nameof(update));
+            }
+
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                throw new ArgumentException("The code must not be null or empty.", nameof(code));
+            }
+
+            var url = $"{baseRoute}/{Uri.EscapeDataString(code)}";
+            var json = JsonConvert.SerializeObject(update, SerializerSettings.Default);
+
+            return (new Uri(url, UriKind.Relative), json);
+        }
+
         public static Task<T> SendMultipartPatchAsync<T>(HttpClient client, Uri uri, string json, FileReference[] fileReferences, string jsonPartName = "update")
         {
             return SendMultipartPatchAsync<T>(request => client.SendAsync(request), uri, json, fileReferences, jsonPartName);

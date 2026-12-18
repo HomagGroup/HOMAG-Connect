@@ -53,21 +53,42 @@ namespace HomagConnect.MaterialManager.Contracts.Material.Boards.Interfaces
         Task DeleteBoardTypesByCodes(IEnumerable<string> boardCode);
 
         /// <summary>
+        /// Gets all board type allocations.
+        /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 allocations. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetBoardTypeAllocations(int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<BoardTypeAllocation>?> GetBoardTypeAllocations();
+
+        /// <summary>
         /// Gets the board type allocations paginated.
         /// </summary>
-        /// <exception cref="ArgumentException">Thrown, if take is greater than 1000.</exception>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<BoardTypeAllocation>?> GetBoardTypeAllocations(int take, int skip = 0);
-        
+
+        /// <summary>
+        /// Gets all board type allocations changed since a specific date.
+        /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 allocations. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetBoardTypeAllocations(DateTimeOffset, int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<BoardTypeAllocation>?> GetBoardTypeAllocations(DateTimeOffset changedSince);
+
         /// <summary>
         /// Gets only the board type allocations changed since a specific date.
         /// </summary>
-        /// <exception cref="ArgumentException">Thrown, if take is greater than 1000.</exception>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<BoardTypeAllocation>?> GetBoardTypeAllocations(DateTimeOffset changedSince, int take, int skip = 0);
 
         /// <summary>
         /// Gets the board type allocations paginated by allocation name.
         /// </summary>
-        /// <exception cref="ArgumentException">Thrown, if take is greater than 1000.</exception>
+        /// <remarks>
+        /// <paramref name="take" /> can be at most 100,000. <paramref name="take" /> and <paramref name="skip" /> apply to the whole
+        /// result, also when many names have to be sent in several requests.
+        /// </remarks>
         Task<IEnumerable<BoardTypeAllocation>?> GetBoardTypeAllocationsByAllocationNames(IEnumerable<string> allocationNames, int take, int skip = 0);
 
         /// <summary>
@@ -83,15 +104,33 @@ namespace HomagConnect.MaterialManager.Contracts.Material.Boards.Interfaces
         Task<BoardTypeDetails?> GetBoardTypeByBoardCodeIncludingDetails(string boardCode);
 
         /// <summary>
+        /// Gets all board types.
+        /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 board types. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetBoardTypes(int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<BoardType>?> GetBoardTypes();
+
+        /// <summary>
         /// Gets the board types paginated.
         /// </summary>
-        /// <exception cref="ArgumentException">Thrown, if take is greater than 1000.</exception>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<BoardType>?> GetBoardTypes(int take, int skip = 0);
+
+        /// <summary>
+        /// Gets all board types changed since a specific date.
+        /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 board types. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetBoardTypes(DateTimeOffset, int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<BoardType>?> GetBoardTypes(DateTimeOffset changedSince);
 
         /// <summary>
         /// Gets only the board types changed since a specific date.
         /// </summary>
-        /// <exception cref="ArgumentException">Thrown, if take is greater than 1000.</exception>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<BoardType>?> GetBoardTypes(DateTimeOffset changedSince, int take, int skip = 0);
 
         /// <summary>
@@ -136,15 +175,33 @@ namespace HomagConnect.MaterialManager.Contracts.Material.Boards.Interfaces
         Task<IEnumerable<BoardTypeDetails>> GetBoardTypesByMaterialCodesIncludingDetails(IEnumerable<string> materialCodes);
 
         /// <summary>
+        /// Gets all board types including details (inventory, allocation, images).
+        /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 board types. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetBoardTypesIncludingDetails(int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<BoardTypeDetails>?> GetBoardTypesIncludingDetails();
+
+        /// <summary>
         /// Gets the board types paginated including details (inventory, allocation, images).
         /// </summary>
-        /// <exception cref="ArgumentException">Thrown, if take is greater than 1000.</exception>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<BoardTypeDetails>?> GetBoardTypesIncludingDetails(int take, int skip = 0);
-        
+
+        /// <summary>
+        /// Gets all board types changed since a specific date including details (inventory, allocation, images).
+        /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 board types. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetBoardTypesIncludingDetails(DateTimeOffset, int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<BoardTypeDetails>?> GetBoardTypesIncludingDetails(DateTimeOffset changedSince);
+
         /// <summary>
         /// Gets only the board types changed since a specific date including details (inventory, allocation, images).
         /// </summary>
-        /// <exception cref="ArgumentException">Thrown, if take is greater than 1000.</exception>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<BoardTypeDetails>?> GetBoardTypesIncludingDetails(DateTimeOffset changedSince, int take, int skip = 0);
 
         /// <summary>
@@ -218,7 +275,7 @@ namespace HomagConnect.MaterialManager.Contracts.Material.Boards.Interfaces
         /// <summary>
         /// Search the board type allocations.
         /// </summary>
-        /// <exception cref="ArgumentException">Thrown, if take is greater than 1000.</exception>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<BoardTypeAllocation>?> SearchBoardTypeAllocations(string search, int take, int skip = 0);
 
         /// <summary>

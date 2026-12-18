@@ -66,10 +66,23 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
     #region Get
 
     /// <inheritdoc />
+    public async Task<IEnumerable<EdgebandType>?> GetEdgebandTypes()
+    {
+        return await RequestEnumerable<EdgebandType>(new Uri(_BaseRoute, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
     public async Task<IEnumerable<EdgebandType>?> GetEdgebandTypes(int take, int skip = 0)
     {
         var url = $"{_BaseRoute}?take={take}&skip={skip}";
 
+        return await RequestEnumerable<EdgebandType>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<EdgebandType>?> GetEdgebandTypes(DateTimeOffset changedSince)
+    {
+        var url = $"{_BaseRoute}?{nameof(changedSince)}={Uri.EscapeDataString(changedSince.ToString("o", CultureInfo.InvariantCulture))}";
         return await RequestEnumerable<EdgebandType>(new Uri(url, UriKind.Relative));
     }
 
@@ -81,10 +94,25 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
     }
 
     /// <inheritdoc />
+    public async Task<IEnumerable<EdgebandTypeDetails>?> GetEdgebandTypesIncludingDetails()
+    {
+        var url = $"{_BaseRoute}?{_IncludingDetails}=true";
+
+        return await RequestEnumerable<EdgebandTypeDetails>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
     public async Task<IEnumerable<EdgebandTypeDetails>?> GetEdgebandTypesIncludingDetails(int take, int skip = 0)
     {
         var url = $"{_BaseRoute}?take={take}&skip={skip}&{_IncludingDetails}=true";
 
+        return await RequestEnumerable<EdgebandTypeDetails>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<EdgebandTypeDetails>?> GetEdgebandTypesIncludingDetails(DateTimeOffset changedSince)
+    {
+        var url = $"{_BaseRoute}?{_IncludingDetails}=true&{nameof(changedSince)}={Uri.EscapeDataString(changedSince.ToString("o", CultureInfo.InvariantCulture))}";
         return await RequestEnumerable<EdgebandTypeDetails>(new Uri(url, UriKind.Relative));
     }
 
@@ -210,14 +238,13 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
             return response;
         }
 
-        throw new Exception("EdgebandTypeAllocation not found for the specified parameters.");
+        throw new KeyNotFoundException("EdgebandTypeAllocation not found for the specified parameters.");
     }
 
     /// <inheritdoc />
     public async Task<IEnumerable<EdgebandTypeAllocation>> GetEdgebandTypeAllocations()
     {
-        var url = $"{_EdgebandTypeAllocations}/getall";
-        var result = await RequestEnumerable<EdgebandTypeAllocation>(new Uri(url, UriKind.Relative));
+        var result = await RequestEnumerable<EdgebandTypeAllocation>(new Uri(_EdgebandTypeAllocations, UriKind.Relative));
         return result ?? [];
     }
 
@@ -489,7 +516,12 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
         var result = await response.Content.ReadAsStringAsync();
         var responseObject = JsonConvert.DeserializeObject<EdgebandType>(result, SerializerSettings.Default);
 
-        return responseObject ?? new EdgebandType();
+        if (responseObject != null)
+        {
+            return responseObject;
+        }
+
+        throw new Exception($"The returned object is not of type {nameof(EdgebandType)}");
     }
 
     /// <inheritdoc />
