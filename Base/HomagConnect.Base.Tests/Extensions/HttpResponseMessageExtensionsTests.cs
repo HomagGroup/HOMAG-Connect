@@ -165,6 +165,22 @@ public class HttpResponseMessageExtensionsTests
         called.ShouldBeFalse();
     }
 
+    [TestMethod]
+    public async Task EnsureSuccessStatusCodeWithDetailsAsync_UnmappedFailure_DoesNotExposeCredentialsOrQuery()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://user:secret@example.test/items?sig=query-secret");
+        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", "header-secret");
+        using var response = CreateResponse(HttpStatusCode.InternalServerError, "{}", "application/json");
+        response.Headers.Add("Set-Cookie", "session=cookie-secret");
+
+        var exception = await Should.ThrowAsync<HttpRequestException>(
+            () => response.EnsureSuccessStatusCodeWithDetailsAsync(request, null, null));
+
+        exception.Message.ShouldContain("GET 'https://example.test/items'");
+        exception.Message.ShouldNotContain("secret");
+        exception.Message.ShouldNotContain("Authorization");
+    }
+
     private static HttpResponseMessage CreateResponse(HttpStatusCode status, string body, string mediaType) =>
         new(status) { Content = new StringContent(body, System.Text.Encoding.UTF8, mediaType) };
 
