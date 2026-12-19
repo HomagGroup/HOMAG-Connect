@@ -33,5 +33,20 @@ namespace HomagConnect.ProductionAssist.Contracts
         /// </summary>
         /// <returns>The workstations, or <c>null</c> if none are available.</returns>
         Task<IEnumerable<Workstation>?> GetWorkstations();
+
+        /// <summary>
+        /// Retrieve the worklist of a workstation, which means the entries shown in the table of the workstation in productionAssist.
+        /// Depending on the workstation type, the entries are <see cref="Worklist.FeedbackWorklistEntry" />,
+        /// <see cref="Worklist.SortingWorklistEntry" />, <see cref="Worklist.ReworkWorklistEntry" /> or <see cref="Worklist.CuttingWorklistEntry" />.
+        /// Table settings, search and grouping of the user interface have no effect on the result.
+        /// </summary>
+        /// <param name="workstationId">Id of the workstation, see <see cref="GetWorkstations" />.</param>
+        /// <param name="sortingMode">
+        /// List of a sorting workstation to retrieve. Only relevant for sorting workstations.
+        /// </param>
+        /// <param name="take">Maximum number of entries to return. Must be greater than 0.</param>
+        /// <param name="skip">Number of entries to skip for paging. Must not be negative.</param>
+        /// <returns>The worklist entries, or <c>null</c> if none are available.</returns>
+        Task<IEnumerable<Worklist.WorklistEntry>?> GetWorklist(Guid workstationId, Worklist.SortingMode? sortingMode = null, int take = 1000, int skip = 0);
     }
 }

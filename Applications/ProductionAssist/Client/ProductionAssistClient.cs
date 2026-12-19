@@ -2,6 +2,7 @@
 using HomagConnect.Base.Extensions;
 using HomagConnect.Base.Services;
 using HomagConnect.ProductionAssist.Contracts;
+using HomagConnect.ProductionAssist.Contracts.Worklist;
 using HomagConnect.ProductionManager.Contracts.ProductionItems;
 
 namespace HomagConnect.ProductionAssist.Client
@@ -88,6 +89,29 @@ namespace HomagConnect.ProductionAssist.Client
             const string uri = "api/productionAssist/workstations";
 
             return (await RequestEnumerable<Workstation>(new Uri(uri, UriKind.Relative)));
+        }
+
+        /// <inheritdoc />
+        public async Task<IEnumerable<WorklistEntry>?> GetWorklist(Guid workstationId, SortingMode? sortingMode = null, int take = 1000, int skip = 0)
+        {
+            if (take <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(take), take, "Take must be greater than 0.");
+            }
+
+            if (skip < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(skip), skip, "Skip must not be negative.");
+            }
+
+            var uri = $"api/productionAssist/workstations/{workstationId}/worklist?take={take}&skip={skip}";
+
+            if (sortingMode.HasValue)
+            {
+                uri += $"&sortingMode={sortingMode.Value}";
+            }
+
+            return await RequestEnumerable<WorklistEntry>(new Uri(uri, UriKind.Relative));
         }
     }
 }
