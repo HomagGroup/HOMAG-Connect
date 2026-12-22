@@ -636,6 +636,22 @@ namespace HomagConnect.OrderManager.Client
             await PostObject(new Uri($"{_ExternalOrderRoute}/sessions/activate", UriKind.Relative), request);
         }
 
+        /// <inheritdoc />
+        public async Task<CheckOrderabilityResponse> CheckExternalOrdersOrderability(CheckOrderabilityRequest request)
+        {
+            if (request == null)
+            {
+                throw new ArgumentNullException(nameof(request));
+            }
+
+            var response = await PostObject(new Uri($"{_ExternalOrderRoute}/orderability/check", UriKind.Relative), request);
+
+            var result = await response.Content.ReadAsStringAsync();
+            var responseObject = JsonConvert.DeserializeObject<CheckOrderabilityResponse>(result, SerializerSettings.Default);
+
+            return responseObject ?? throw new InvalidOperationException("Failed to deserialize the orderability check response.");
+        }
+
         #endregion
     }
 }

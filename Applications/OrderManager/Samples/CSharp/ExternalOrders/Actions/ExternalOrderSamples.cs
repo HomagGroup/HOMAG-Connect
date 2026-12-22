@@ -4,7 +4,7 @@ using HomagConnect.OrderManager.Contracts.ExternalOrders;
 namespace HomagConnect.OrderManager.Samples.ExternalOrders.Actions
 {
     /// <summary>
-    /// Sample class which shows how to activate a session id of an external system
+    /// Sample class which shows how to activate a session id of an external system and check the orderability of its orders
     /// </summary>
     public static class ExternalOrderSamples
     {
@@ -22,6 +22,24 @@ namespace HomagConnect.OrderManager.Samples.ExternalOrders.Actions
             };
 
             await orderManager.ActivateExternalOrderSession(request);
+        }
+
+        /// <summary>
+        /// Check if orders of an external system can be ordered.
+        /// </summary>
+        /// <param name="orderManager"></param>
+        /// <param name="orderIds">Ids of the orders to check (max. 1000)</param>
+        /// <returns>One result per distinct order id, in request order</returns>
+        public static async Task<CheckOrderabilityResponse> CheckExternalOrdersOrderability(IOrderManagerClient orderManager, params string[] orderIds)
+        {
+            var request = new CheckOrderabilityRequest
+            {
+                OrderIds = orderIds.ToList()
+            };
+
+            var response = await orderManager.CheckExternalOrdersOrderability(request);
+
+            return response;
         }
     }
 }

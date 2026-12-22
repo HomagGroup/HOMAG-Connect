@@ -297,6 +297,21 @@ namespace HomagConnect.OrderManager.Contracts
         /// </remarks>
         Task ActivateExternalOrderSession(ActivateSessionRequest request);
 
+        /// <summary>
+        /// Check if orders of an external system can be ordered.
+        /// </summary>
+        /// <param name="request">The ids of the orders to check.</param>
+        /// <returns>
+        /// One result per distinct requested order id, in request order:
+        /// <see cref="OrderabilityStatus.Ok" /> if the order is a draft and its price calculation is finished,
+        /// <see cref="OrderabilityStatus.Changed" /> if the order is a draft but its price calculation is not finished,
+        /// <see cref="OrderabilityStatus.NotFound" /> if the order does not exist, is not bound to an external system or is no longer a draft.
+        /// </returns>
+        /// <remarks>
+        /// Returns no results if no order ids or more than 1000 order ids are requested.
+        /// </remarks>
+        Task<CheckOrderabilityResponse> CheckExternalOrdersOrderability(CheckOrderabilityRequest request);
+
         #endregion
     }
 }
