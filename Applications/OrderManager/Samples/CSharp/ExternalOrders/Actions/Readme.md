@@ -29,4 +29,28 @@ A successful activation returns no content.
 | Session id missing, empty or longer than 128 characters | 400 Bad Request |
 | Order bound to the session id is no longer a draft, for example after release | 409 Conflict |
 
+#### Example CheckExternalOrdersOrderability
+
+```c#
+// Create new instance of the orderManager client:
+var client = new OrderManagerClient(subscriptionId, authorizationKey);
+
+var request = new CheckOrderabilityRequest
+{
+	OrderIds = ["6d1f8a3c-2b7e-4f0a-9c5d-8e4b1a7f3c20"]
+};
+
+var response = await client.CheckExternalOrdersOrderability(request);
+```
+
+The request is a [CheckOrderabilityRequest](../../../../Contracts/ExternalOrders/CheckOrderabilityRequest.cs), the response a [CheckOrderabilityResponse](../../../../Contracts/ExternalOrders/CheckOrderabilityResponse.cs) with one [OrderabilityResult](../../../../Contracts/ExternalOrders/OrderabilityResult.cs) per distinct order id, in request order.
+
+| Case | Status |
+|---|---|
+| Order is a draft and its price calculation is finished | `Ok` |
+| Order is a draft, but its price calculation is not finished | `Changed` |
+| Order does not exist, is not an external order or is no longer a draft | `NotFound` |
+
+If no order ids or more than 1000 order ids are requested, the response contains no results.
+
 The sample code can be found at [OrderManager - External order sample](ExternalOrderSamples.cs).

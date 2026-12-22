@@ -47,6 +47,8 @@
 - External orders
 	- Activate session
 		- [Activate a session id of an external system](CSharp/ExternalOrders/Actions/Readme.md#example-activateexternalordersession)
+	- Check orderability
+		- [Check if orders of an external system can be ordered](CSharp/ExternalOrders/Actions/Readme.md#example-checkexternalordersorderability)
 
 - Configuration data management (cDM)
 	- Get libraries and custom tables
