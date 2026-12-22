@@ -1,8 +1,11 @@
 using System.Net;
 using System.Text;
 
+using HomagConnect.Base.Contracts.Exceptions;
 using HomagConnect.MaterialAssist.Client;
+using HomagConnect.MaterialAssist.Contracts.Request;
 using HomagConnect.MaterialAssist.Contracts.Update;
+using HomagConnect.MaterialManager.Contracts.Material.Base;
 using HomagConnect.MaterialManager.Contracts.Request;
 
 using Shouldly;
@@ -125,6 +128,67 @@ public class MaterialAssistClientRouteTests
         ]);
     }
 
+    [TestMethod]
+    public async Task DeleteEntities_WithReservedCharactersInIds_EscapeEachIdAndCountTheEscapedLength()
+    {
+        using var handler = new RequestCaptureHandler();
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://connect.example.com/") };
+        var boards = new MaterialAssistClientBoards(httpClient);
+        var edgebands = new MaterialAssistClientEdgebands(httpClient);
+        var ids = Enumerable.Range(0, 100).Select(i => $"BE/{i:000} & ä=?").ToList();
+
+        await boards.DeleteBoardEntities(ids);
+        await edgebands.DeleteEdgebandEntity(ids);
+
+        // Each id has 12 characters but 29 when escaped; the chunking has to count the escaped length.
+        handler.Requests.ShouldAllBe(r => r.RequestUri!.Query.Length <= 1900);
+        handler.Requests.Count.ShouldBeGreaterThan(2);
+        SentIds(handler.Requests.Where(r => r.RequestUri!.AbsolutePath == "/api/materialAssist/boardEntities")).ShouldBe(ids);
+        SentIds(handler.Requests.Where(r => r.RequestUri!.AbsolutePath == "/api/materialAssist/edgebandEntities")).ShouldBe(ids);
+    }
+
+    [TestMethod]
+    public async Task CreateEntities_WhenGatewayReportsDuplicateId_KeepTheValidationTextInDetailAndMessage()
+    {
+        // Body as the API gateway forwards the intelliSettings validation problem (type, title, detail and status only).
+        const string body = """
+            {"type":"BadRequest","title":"Validation failed, cannot create board entity with id BE-001.","status":400,
+             "detail":"[{\"property\":\"Id\",\"error\":\"Given value is not unique.\"}]"}
+            """;
+        using var handler = new RequestCaptureHandler(body, HttpStatusCode.BadRequest, "application/problem+json");
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://connect.example.com/") };
+        var boards = new MaterialAssistClientBoards(httpClient);
+        var edgebands = new MaterialAssistClientEdgebands(httpClient);
+        Func<Task>[] creates =
+        [
+            () => boards.CreateBoardEntity(new MaterialAssistRequestBoardEntity
+            {
+                Id = "BE-001", BoardCode = "BOARD-001", ManagementType = ManagementType.Single, Quantity = 1
+            }),
+            () => edgebands.CreateEdgebandEntity(new MaterialAssistRequestEdgebandEntity
+            {
+                Id = "EE-001", EdgebandCode = "EDGE-001", ManagementType = ManagementType.Single, Quantity = 1, Length = 100
+            })
+        ];
+
+        foreach (var create in creates)
+        {
+            var exception = await Should.ThrowAsync<HttpRequestException>(create);
+
+            exception.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+            exception.Message.ShouldContain("Given value is not unique.");
+            var problem = exception.InnerException.ShouldBeOfType<ProblemDetailsException>();
+            problem.Type.ShouldBe("BadRequest");
+            problem.Detail.ShouldContain("Given value is not unique.");
+        }
+
+        handler.Requests.Select(r => (r.Method, r.RequestUri!.AbsolutePath)).ShouldBe(
+        [
+            (HttpMethod.Post, "/api/materialAssist/boardEntities/type/board"),
+            (HttpMethod.Post, "/api/materialAssist/edgebandEntities")
+        ]);
+    }
+
     private static List<string> SentIds(IEnumerable<(HttpMethod Method, Uri? RequestUri)> requests)
     {
         return requests
@@ -133,16 +197,19 @@ public class MaterialAssistClientRouteTests
             .ToList();
     }
 
-    private sealed class RequestCaptureHandler(string responseBody = "{}") : HttpMessageHandler
+    private sealed class RequestCaptureHandler(
+        string responseBody = "{}",
+        HttpStatusCode statusCode = HttpStatusCode.OK,
+        string mediaType = "application/json") : HttpMessageHandler
     {
         public List<(HttpMethod Method, Uri? RequestUri)> Requests { get; } = [];
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Requests.Add((request.Method, request.RequestUri));
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            return Task.FromResult(new HttpResponseMessage(statusCode)
             {
-                Content = new StringContent(responseBody, Encoding.UTF8, "application/json")
+                Content = new StringContent(responseBody, Encoding.UTF8, mediaType)
             });
         }
     }
