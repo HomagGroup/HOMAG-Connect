@@ -54,7 +54,12 @@ public class MaterialAssistClientBoards : ServiceBase, IMaterialAssistClientBoar
     /// <inheritdoc />
     public async Task DeleteBoardEntity(string id)
     {
-        var url = $"{_BaseRouteMaterialAssist}?{_Id}={Uri.EscapeDataString(id)}";
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            throw new ArgumentException("Id must not be null or empty.", nameof(id));
+        }
+
+        var url = $"{_BaseRouteMaterialAssist}/{Uri.EscapeDataString(id)}";
 
         await DeleteObject(new Uri(url, UriKind.Relative)).ConfigureAwait(false);
     }
@@ -377,9 +382,14 @@ public class MaterialAssistClientBoards : ServiceBase, IMaterialAssistClientBoar
             throw new ArgumentNullException(nameof(updateBoardEntity));
         }
 
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            throw new ArgumentException("Id must not be null or empty.", nameof(id));
+        }
+
         ValidateRequiredProperties(updateBoardEntity);
 
-        var url = $"{_BaseRouteMaterialAssist}?{_Id}={Uri.EscapeDataString(id)}";
+        var url = $"{_BaseRouteMaterialAssist}/{Uri.EscapeDataString(id)}";
 
         var payload = JsonConvert.SerializeObject(updateBoardEntity, SerializerSettings.Default);
         var content = new StringContent(payload, Encoding.UTF8, "application/json");

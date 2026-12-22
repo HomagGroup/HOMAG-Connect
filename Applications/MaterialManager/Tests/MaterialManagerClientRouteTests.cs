@@ -70,7 +70,7 @@ public class MaterialManagerClientRouteTests
 
     [TestMethod]
     [UnitTest("MaterialManager.Material")]
-    public async Task UpdateTypes_WithMultipart_UseKeyedRoutes()
+    public async Task UpdateTypes_WithAndWithoutFiles_UseKeyedMultipartRoutes()
     {
         using var handler = new RequestCaptureHandler((_, _) => "{}");
         using var httpClient = CreateHttpClient(handler);
@@ -79,13 +79,41 @@ public class MaterialManagerClientRouteTests
 
         await boards.UpdateBoardType("BOARD 001", new MaterialManagerUpdateBoardType(), []);
         await edgebands.UpdateEdgebandType("EDGE/001", new MaterialManagerUpdateEdgebandType(), []);
+        await boards.UpdateBoardType("BOARD 001", new MaterialManagerUpdateBoardType());
+        await edgebands.UpdateEdgebandType("EDGE/001", new MaterialManagerUpdateEdgebandType());
 
         handler.Requests.ShouldAllBe(request => request.Method == HttpMethod.Patch && request.RequestUri!.Query == string.Empty);
+        handler.ContentTypes.ShouldAllBe(contentType => contentType == "multipart/form-data");
+        handler.Requests.Select(request => request.RequestUri!.AbsolutePath).ShouldBe(
+        [
+            "/api/materialManager/materials/boards/BOARD%20001",
+            "/api/materialManager/materials/edgebands/EDGE%2F001",
+            "/api/materialManager/materials/boards/BOARD%20001",
+            "/api/materialManager/materials/edgebands/EDGE%2F001"
+        ]);
+    }
+
+    [TestMethod]
+    [UnitTest("MaterialManager.Material")]
+    public async Task DeleteSingleTypes_UseKeyedRoutes()
+    {
+        using var handler = new RequestCaptureHandler((_, _) => string.Empty);
+        using var httpClient = CreateHttpClient(handler);
+        var boards = new MaterialManagerClientMaterialBoards(httpClient);
+        var edgebands = new MaterialManagerClientMaterialEdgebands(httpClient);
+
+        await boards.DeleteBoardType("BOARD 001");
+        await edgebands.DeleteEdgebandType("EDGE/001");
+
+        handler.Requests.ShouldAllBe(request => request.Method == HttpMethod.Delete && request.RequestUri!.Query == string.Empty);
         handler.Requests.Select(request => request.RequestUri!.AbsolutePath).ShouldBe(
         [
             "/api/materialManager/materials/boards/BOARD%20001",
             "/api/materialManager/materials/edgebands/EDGE%2F001"
         ]);
+        await Should.ThrowAsync<ArgumentException>(() => boards.DeleteBoardType(" "));
+        await Should.ThrowAsync<ArgumentException>(() => edgebands.DeleteEdgebandType(" "));
+        handler.Requests.Count.ShouldBe(2);
     }
 
     [TestMethod]
@@ -136,10 +164,13 @@ public class MaterialManagerClientRouteTests
     {
         public List<(HttpMethod Method, Uri? RequestUri)> Requests { get; } = [];
 
+        public List<string?> ContentTypes { get; } = [];
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var body = respond(request, Requests.Count);
             Requests.Add((request.Method, request.RequestUri));
+            ContentTypes.Add(request.Content?.Headers.ContentType?.MediaType);
 
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {

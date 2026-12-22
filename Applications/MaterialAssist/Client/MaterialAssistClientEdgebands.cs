@@ -111,7 +111,7 @@ public class MaterialAssistClientEdgebands : ServiceBase, IMaterialAssistClientE
             throw new ArgumentException("Id must not be null or empty", nameof(id));
         }
 
-        var url = $"{_BaseRouteMaterialAssist}?{_Id}={Uri.EscapeDataString(id)}";
+        var url = $"{_BaseRouteMaterialAssist}/{Uri.EscapeDataString(id)}";
 
         await DeleteObject(new Uri(url, UriKind.Relative));
     }
@@ -289,9 +289,14 @@ public class MaterialAssistClientEdgebands : ServiceBase, IMaterialAssistClientE
             throw new ArgumentNullException(nameof(updateEdgebandEntity));
         }
 
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            throw new ArgumentException("Id must not be null or empty.", nameof(id));
+        }
+
         ValidateRequiredProperties(updateEdgebandEntity);
 
-        var url = $"{_BaseRouteMaterialAssist}?{_Id}={Uri.EscapeDataString(id)}";
+        var url = $"{_BaseRouteMaterialAssist}/{Uri.EscapeDataString(id)}";
 
         var payload = JsonConvert.SerializeObject(updateEdgebandEntity, SerializerSettings.Default);
         var content = new StringContent(payload, Encoding.UTF8, "application/json");

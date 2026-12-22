@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 
 using HomagConnect.MaterialAssist.Client;
+using HomagConnect.MaterialAssist.Contracts.Update;
 using HomagConnect.MaterialManager.Contracts.Request;
 
 using Shouldly;
@@ -78,6 +79,32 @@ public class MaterialAssistClientRouteTests
         handler.Requests.ShouldBeEmpty();
         await Should.ThrowAsync<ArgumentNullException>(() => boards.DeleteBoardEntities(null!));
         await Should.ThrowAsync<ArgumentNullException>(() => edgebands.DeleteEdgebandEntity((IEnumerable<string>)null!));
+    }
+
+    [TestMethod]
+    public async Task UpdateAndDeleteSingleEntities_UseKeyedRoutes()
+    {
+        using var handler = new RequestCaptureHandler();
+        using var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://connect.example.com/") };
+        var boards = new MaterialAssistClientBoards(httpClient);
+        var edgebands = new MaterialAssistClientEdgebands(httpClient);
+
+        await boards.UpdateBoardEntity("BE 001", new MaterialAssistUpdateBoardEntity());
+        await boards.DeleteBoardEntity("BE 001");
+        await edgebands.UpdateEdgebandEntity("EE/001", new MaterialAssistUpdateEdgebandEntity());
+        await edgebands.DeleteEdgebandEntity("EE/001");
+
+        handler.Requests.Select(r => (r.Method, r.RequestUri!.PathAndQuery)).ShouldBe(
+        [
+            (HttpMethod.Patch, "/api/materialAssist/boardEntities/BE%20001"),
+            (HttpMethod.Delete, "/api/materialAssist/boardEntities/BE%20001"),
+            (HttpMethod.Patch, "/api/materialAssist/edgebandEntities/EE%2F001"),
+            (HttpMethod.Delete, "/api/materialAssist/edgebandEntities/EE%2F001")
+        ]);
+        await Should.ThrowAsync<ArgumentException>(() => boards.UpdateBoardEntity(" ", new MaterialAssistUpdateBoardEntity()));
+        await Should.ThrowAsync<ArgumentException>(() => boards.DeleteBoardEntity(" "));
+        await Should.ThrowAsync<ArgumentException>(() => edgebands.UpdateEdgebandEntity(" ", new MaterialAssistUpdateEdgebandEntity()));
+        handler.Requests.Count.ShouldBe(4);
     }
 
     [TestMethod]

@@ -199,29 +199,10 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
     #region Update
 
     /// <inheritdoc />
-    public async Task<BoardType> UpdateBoardType(string boardCode, MaterialManagerUpdateBoardType boardTypeUpdate)
+    public Task<BoardType> UpdateBoardType(string boardCode, MaterialManagerUpdateBoardType boardTypeUpdate)
     {
-        if (boardTypeUpdate == null)
-        {
-            throw new ArgumentNullException(nameof(boardTypeUpdate));
-        }
-
-        ValidateRequiredProperties(boardTypeUpdate, recursive: true);
-
-        var (uri, json) = UpdateHelpers.PrepareUpdatePayload(_BaseRoute, _BoardCode, boardCode, boardTypeUpdate);
-
-        var content = new StringContent(json, Encoding.UTF8, "application/json");
-        var response = await PatchObject(uri, content);
-
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var result = JsonConvert.DeserializeObject<BoardType>(responseContent, SerializerSettings.Default);
-
-        if (result != null)
-        {
-            return result;
-        }
-
-        throw new Exception($"The returned object is not of type {nameof(BoardType)}");
+        // The keyed multipart route applies the same typed update as the obsolete JSON route "boards?boardCode=".
+        return UpdateBoardType(boardCode, boardTypeUpdate, []);
     }
 
     /// <inheritdoc />
@@ -883,7 +864,12 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
     /// <inheritdoc />
     public async Task DeleteBoardType(string boardCode)
     {
-        var url = $"{_BaseRoute}?{_BoardCode}={Uri.EscapeDataString(boardCode)}";
+        if (string.IsNullOrWhiteSpace(boardCode))
+        {
+            throw new ArgumentException("Board code must not be null or empty.", nameof(boardCode));
+        }
+
+        var url = $"{_BaseRoute}/{Uri.EscapeDataString(boardCode)}";
 
         await DeleteObject(new Uri(url, UriKind.Relative)).ConfigureAwait(false);
     }

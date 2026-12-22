@@ -317,29 +317,10 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
     #region Update
 
     /// <inheritdoc />
-    public async Task<EdgebandType> UpdateEdgebandType(string edgebandCode, MaterialManagerUpdateEdgebandType edgebandTypeUpdate)
+    public Task<EdgebandType> UpdateEdgebandType(string edgebandCode, MaterialManagerUpdateEdgebandType edgebandTypeUpdate)
     {
-        if (edgebandTypeUpdate == null)
-        {
-            throw new ArgumentNullException(nameof(edgebandTypeUpdate));
-        }
-
-        ValidateRequiredProperties(edgebandTypeUpdate, recursive: true);
-
-        var (uri, json) = UpdateHelpers.PrepareUpdatePayload(_BaseRoute, _EdgebandCode, edgebandCode, edgebandTypeUpdate);
-
-        var content = new StringContent(json, Encoding.UTF8, "application/json");
-        var response = await PatchObject(uri, content);
-
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var result = JsonConvert.DeserializeObject<EdgebandType>(responseContent, SerializerSettings.Default);
-
-        if (result != null)
-        {
-            return result;
-        }
-
-        throw new Exception($"The returned object is not of type {nameof(edgebandCode)}");
+        // The keyed multipart route applies the same typed update as the JSON route "edgebands?edgebandCode=".
+        return UpdateEdgebandType(edgebandCode, edgebandTypeUpdate, []);
     }
 
     /// <inheritdoc />
@@ -555,7 +536,12 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
     /// <inheritdoc />
     public async Task DeleteEdgebandType(string edgebandCode)
     {
-        var url = $"{_BaseRoute}?{_EdgebandCode}={Uri.EscapeDataString(edgebandCode)}";
+        if (string.IsNullOrWhiteSpace(edgebandCode))
+        {
+            throw new ArgumentException("Edgeband code must not be null or empty.", nameof(edgebandCode));
+        }
+
+        var url = $"{_BaseRoute}/{Uri.EscapeDataString(edgebandCode)}";
 
         await DeleteObject(new Uri(url, UriKind.Relative)).ConfigureAwait(false);
     }
