@@ -54,7 +54,12 @@ public class MaterialAssistClientBoards : ServiceBase, IMaterialAssistClientBoar
     /// <inheritdoc />
     public async Task DeleteBoardEntity(string id)
     {
-        var url = $"{_BaseRouteMaterialAssist}?{_Id}={Uri.EscapeDataString(id)}";
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            throw new ArgumentException("Id must not be null or empty.", nameof(id));
+        }
+
+        var url = $"{_BaseRouteMaterialAssist}/{Uri.EscapeDataString(id)}";
 
         await DeleteObject(new Uri(url, UriKind.Relative)).ConfigureAwait(false);
     }
@@ -62,14 +67,18 @@ public class MaterialAssistClientBoards : ServiceBase, IMaterialAssistClientBoar
     /// <inheritdoc />
     public async Task DeleteBoardEntities(IEnumerable<string> ids)
     {
-        var url = $"{_BaseRouteMaterialAssist}";
+        if (ids == null)
+        {
+            throw new ArgumentNullException(nameof(ids));
+        }
 
-        var boardCodes = new StringBuilder("?");
-        boardCodes.Append(string.Join("&", ids.Select(id => $"{_Id}={Uri.EscapeDataString(id)}")));
+        var filteredIds = ids.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
 
-        url += boardCodes;
-
-        await DeleteObject(new Uri(url, UriKind.Relative)).ConfigureAwait(false);
+        // Many ids are sent in several requests so that the URL stays within the supported length.
+        foreach (var url in CreateUrls(filteredIds, _Id))
+        {
+            await DeleteObject(new Uri(url, UriKind.Relative)).ConfigureAwait(false);
+        }
     }
 
     #endregion Delete
@@ -96,10 +105,23 @@ public class MaterialAssistClientBoards : ServiceBase, IMaterialAssistClientBoar
     #region Read
 
     /// <inheritdoc />
+    public async Task<IEnumerable<BoardEntity>?> GetBoardEntities()
+    {
+        return await RequestEnumerable<BoardEntity>(new Uri(_BaseRouteMaterialAssist, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
     public async Task<IEnumerable<BoardEntity>?> GetBoardEntities(int take, int skip = 0)
     {
         var url = $"{_BaseRouteMaterialAssist}?take={take}&skip={skip}";
 
+        return await RequestEnumerable<BoardEntity>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<BoardEntity>?> GetBoardEntities(DateTimeOffset changedSince)
+    {
+        var url = $"{_BaseRouteMaterialAssist}?changedSince={Uri.EscapeDataString(changedSince.ToString("o"))}";
         return await RequestEnumerable<BoardEntity>(new Uri(url, UriKind.Relative));
     }
 
@@ -360,9 +382,14 @@ public class MaterialAssistClientBoards : ServiceBase, IMaterialAssistClientBoar
             throw new ArgumentNullException(nameof(updateBoardEntity));
         }
 
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            throw new ArgumentException("Id must not be null or empty.", nameof(id));
+        }
+
         ValidateRequiredProperties(updateBoardEntity);
 
-        var url = $"{_BaseRouteMaterialAssist}?{_Id}={Uri.EscapeDataString(id)}";
+        var url = $"{_BaseRouteMaterialAssist}/{Uri.EscapeDataString(id)}";
 
         var payload = JsonConvert.SerializeObject(updateBoardEntity, SerializerSettings.Default);
         var content = new StringContent(payload, Encoding.UTF8, "application/json");

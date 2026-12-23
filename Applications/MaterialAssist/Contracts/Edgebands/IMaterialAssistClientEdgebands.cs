@@ -40,8 +40,10 @@ namespace HomagConnect.MaterialAssist.Contracts.Edgebands
         /// <summary>
         /// Deletes edgeband entities by their ids (#).
         /// </summary>
-        /// <param name="ids"></param>
+        /// <param name="ids">The ids (#) of the edgeband entities. Empty values and duplicates are ignored.</param>
         /// <returns></returns>
+        /// <remarks>Many ids are sent in several requests.</remarks>
+        /// <exception cref="ArgumentNullException">Thrown when <paramref name="ids" /> is null.</exception>
         Task DeleteEdgebandEntity(IEnumerable<string> ids);
 
         #endregion Delete
@@ -51,11 +53,31 @@ namespace HomagConnect.MaterialAssist.Contracts.Edgebands
         /// <summary>
         /// Gets all edgeband entities.
         /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 edgeband entities. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetEdgebandEntities(int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<EdgebandEntity>?> GetEdgebandEntities();
+
+        /// <summary>
+        /// Gets the edgeband entities paginated.
+        /// </summary>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<EdgebandEntity>?> GetEdgebandEntities(int take, int skip = 0);
+
+        /// <summary>
+        /// Gets all edgeband entities changed since the given date.
+        /// </summary>
+        /// <remarks>
+        /// Returns up to 100,000 edgeband entities. If more exist, the request fails with a message that explains how to page with
+        /// <see cref="GetEdgebandEntities(DateTimeOffset, int, int)" />.
+        /// </remarks>
+        Task<IEnumerable<EdgebandEntity>?> GetEdgebandEntities(DateTimeOffset changedSince);
 
         /// <summary>
         /// Gets only the edgeband entities changed since the given date.
         /// </summary>
+        /// <remarks><paramref name="take" /> can be at most 100,000.</remarks>
         Task<IEnumerable<EdgebandEntity>?> GetEdgebandEntities(DateTimeOffset changedSince, int take, int skip = 0);
 
         /// <summary>

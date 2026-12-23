@@ -9,8 +9,22 @@ It is also possible to get storage locations and workstations.
 
 var client = new MaterialAssistClientBoards(subscriptionId, authorizationKey);
 
-int take = 100000;
-int skip = 0;
+// Returns up to 100,000 board entities.
+var boardEntities = await client.GetBoardEntities();
+
+foreach (var boardEntity in boardEntities ?? [])
+{
+    Console.WriteLine($"Board entity ID: {boardEntity.Id}");
+}
+```
+
+```csharp
+//GetAll in pages, for inventories with more than 100,000 board entities
+
+var client = new MaterialAssistClientBoards(subscriptionId, authorizationKey);
+
+const int take = 10000;
+var skip = 0;
 
 var allBoardEntities = new List<BoardEntity>();
 
@@ -18,14 +32,11 @@ IList<BoardEntity> boardEntities;
 
 do
 {
-    boardEntities = await materialAssist.GetBoardEntities(take, skip).ToListAsync();
+    boardEntities = await client.GetBoardEntities(take, skip).ToListAsync() ?? [];
+    allBoardEntities.AddRange(boardEntities);
+    skip += take;
 
 } while (boardEntities.Count == take);
-
-foreach (var boardEntity in allBoardEntities)
-{
-    Console.WriteLine($"Board entity ID: {boardEntity.Id}");
-}
 ```
 
 ```csharp

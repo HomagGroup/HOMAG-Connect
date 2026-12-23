@@ -199,29 +199,10 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
     #region Update
 
     /// <inheritdoc />
-    public async Task<BoardType> UpdateBoardType(string boardCode, MaterialManagerUpdateBoardType boardTypeUpdate)
+    public Task<BoardType> UpdateBoardType(string boardCode, MaterialManagerUpdateBoardType boardTypeUpdate)
     {
-        if (boardTypeUpdate == null)
-        {
-            throw new ArgumentNullException(nameof(boardTypeUpdate));
-        }
-
-        ValidateRequiredProperties(boardTypeUpdate, recursive: true);
-
-        var (uri, json) = UpdateHelpers.PrepareUpdatePayload(_BaseRoute, _BoardCode, boardCode, boardTypeUpdate);
-
-        var content = new StringContent(json, Encoding.UTF8, "application/json");
-        var response = await PatchObject(uri, content);
-
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var result = JsonConvert.DeserializeObject<BoardType>(responseContent, SerializerSettings.Default);
-
-        if (result != null)
-        {
-            return result;
-        }
-
-        throw new Exception($"The returned object is not of type {nameof(BoardType)}");
+        // The keyed multipart route applies the same typed update as the obsolete JSON route "boards?boardCode=".
+        return UpdateBoardType(boardCode, boardTypeUpdate, []);
     }
 
     /// <inheritdoc />
@@ -234,7 +215,7 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
 
         ValidateRequiredProperties(boardTypeUpdate, recursive: true);
 
-        var (uri, json) = UpdateHelpers.PrepareUpdatePayload(_BaseRoute, _BoardCode, boardTypeCode, boardTypeUpdate);
+        var (uri, json) = UpdateHelpers.PrepareKeyedUpdatePayload(_BaseRoute, boardTypeCode, boardTypeUpdate);
 
         return await UpdateHelpers.SendMultipartPatchAsync<BoardType>(request => SendRequestAsync(request), uri, json, fileReferences, nameof(boardTypeUpdate)).ConfigureAwait(false);
     }
@@ -402,7 +383,12 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
         var result = await response.Content.ReadAsStringAsync();
         var responseObject = JsonConvert.DeserializeObject<BoardType>(result, SerializerSettings.Default);
 
-        return responseObject ?? new BoardType();
+        if (responseObject != null)
+        {
+            return responseObject;
+        }
+
+        throw new Exception($"The returned object is not of type {nameof(BoardType)}");
     }
 
     /// <inheritdoc />
@@ -435,10 +421,23 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
     #region Read
 
     /// <inheritdoc />
+    public async Task<IEnumerable<BoardType>?> GetBoardTypes()
+    {
+        return await RequestEnumerable<BoardType>(new Uri(_BaseRoute, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
     public async Task<IEnumerable<BoardType>?> GetBoardTypes(int take, int skip = 0)
     {
         var url = $"{_BaseRoute}?take={take}&skip={skip}";
 
+        return await RequestEnumerable<BoardType>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<BoardType>?> GetBoardTypes(DateTimeOffset changedSince)
+    {
+        var url = $"{_BaseRoute}?{nameof(changedSince)}={Uri.EscapeDataString(changedSince.ToString("o", CultureInfo.InvariantCulture))}";
         return await RequestEnumerable<BoardType>(new Uri(url, UriKind.Relative));
     }
 
@@ -457,10 +456,25 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
     }
 
     /// <inheritdoc />
+    public async Task<IEnumerable<BoardTypeDetails>?> GetBoardTypesIncludingDetails()
+    {
+        var url = $"{_BaseRoute}?{_IncludingDetails}=true";
+
+        return await RequestEnumerable<BoardTypeDetails>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
     public async Task<IEnumerable<BoardTypeDetails>?> GetBoardTypesIncludingDetails(int take, int skip = 0)
     {
         var url = $"{_BaseRoute}?take={take}&skip={skip}&{_IncludingDetails}=true";
 
+        return await RequestEnumerable<BoardTypeDetails>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<BoardTypeDetails>?> GetBoardTypesIncludingDetails(DateTimeOffset changedSince)
+    {
+        var url = $"{_BaseRoute}?{nameof(changedSince)}={Uri.EscapeDataString(changedSince.ToString("o", CultureInfo.InvariantCulture))}&{_IncludingDetails}=true";
         return await RequestEnumerable<BoardTypeDetails>(new Uri(url, UriKind.Relative));
     }
 
@@ -756,11 +770,24 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
     }
 
     /// <inheritdoc />
+    public async Task<IEnumerable<BoardTypeAllocation>?> GetBoardTypeAllocations()
+    {
+        return await RequestEnumerable<BoardTypeAllocation>(new Uri(_BoardTypeAllocationsRoute, UriKind.Relative)) ?? [];
+    }
+
+    /// <inheritdoc />
     public async Task<IEnumerable<BoardTypeAllocation>?> GetBoardTypeAllocations(int take, int skip = 0)
     {
         var url = $"{_BoardTypeAllocationsRoute}?take={take}&skip={skip}";
         var result = await RequestEnumerable<BoardTypeAllocation>(new Uri(url, UriKind.Relative));
         return result ?? [];
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<BoardTypeAllocation>?> GetBoardTypeAllocations(DateTimeOffset changedSince)
+    {
+        var url = $"{_BoardTypeAllocationsRoute}?{nameof(changedSince)}={Uri.EscapeDataString(changedSince.ToString("o", CultureInfo.InvariantCulture))}";
+        return await RequestEnumerable<BoardTypeAllocation>(new Uri(url, UriKind.Relative)) ?? [];
     }
 
     /// <inheritdoc />
@@ -789,27 +816,30 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
             throw new ArgumentException("At least one allocation name must be passed.", nameof(allocationNames));
         }
 
-        if (take > 1000)
-        {
-            throw new ArgumentException("The maximum value for 'take' is 1000.", nameof(take));
-        }
-
         // Preferred REST style: filter through the base collection route
         // GET /allocations?allocationName=...&allocationName=...
-        var urls = names
+        var parameterChunks = names
             .Select(name => $"&{_AllocationNameParameter}={Uri.EscapeDataString(name)}")
             .Join(QueryParametersMaxLength)
-            .Select(parameters => $"{_BoardTypeAllocationsRoute}?take={take}&skip={skip}{parameters}")
+            .Where(chunk => chunk.Length > 0)
             .ToList();
 
+        if (parameterChunks.Count == 1)
+        {
+            var url = $"{_BoardTypeAllocationsRoute}?take={take}&skip={skip}{parameterChunks[0]}";
+            return await RequestEnumerable<BoardTypeAllocation>(new Uri(url, UriKind.Relative)) ?? [];
+        }
+
+        // Many names need several requests, so take and skip are applied to the combined result instead of to each request.
         var allocations = new List<BoardTypeAllocation>();
 
-        foreach (var url in urls)
+        foreach (var parameters in parameterChunks)
         {
+            var url = $"{_BoardTypeAllocationsRoute}?{parameters.Substring(1)}";
             allocations.AddRange(await RequestEnumerable<BoardTypeAllocation>(new Uri(url, UriKind.Relative)) ?? []);
         }
 
-        return allocations;
+        return allocations.Skip(skip).Take(take).ToList();
     }
 
     /// <inheritdoc />
@@ -819,12 +849,6 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
         {
             throw new ArgumentException("Search term must not be null or empty.", nameof(search));
         }
-
-        if (take > 1000)
-        {
-            throw new ArgumentException("The maximum value for 'take' is 1000.", nameof(take));
-        }
-        
 
         // Preferred REST style: filter through the base collection route
         // GET /allocations?search=...
@@ -840,7 +864,12 @@ public class MaterialManagerClientMaterialBoards : ServiceBase, IMaterialManager
     /// <inheritdoc />
     public async Task DeleteBoardType(string boardCode)
     {
-        var url = $"{_BaseRoute}?{_BoardCode}={Uri.EscapeDataString(boardCode)}";
+        if (string.IsNullOrWhiteSpace(boardCode))
+        {
+            throw new ArgumentException("Board code must not be null or empty.", nameof(boardCode));
+        }
+
+        var url = $"{_BaseRoute}/{Uri.EscapeDataString(boardCode)}";
 
         await DeleteObject(new Uri(url, UriKind.Relative)).ConfigureAwait(false);
     }

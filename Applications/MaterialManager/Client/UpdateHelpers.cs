@@ -7,14 +7,19 @@ namespace HomagConnect.MaterialManager.Client
 {
     internal static class UpdateHelpers
     {
-        public static (Uri Uri, string Json) PrepareUpdatePayload(string baseRoute, string codeName, string code, object update)
+        public static (Uri Uri, string Json) PrepareKeyedUpdatePayload(string baseRoute, string code, object update)
         {
             if (update == null)
             {
                 throw new ArgumentNullException(nameof(update));
             }
 
-            var url = $"{baseRoute}?{codeName}={Uri.EscapeDataString(code)}";
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                throw new ArgumentException("The code must not be null or empty.", nameof(code));
+            }
+
+            var url = $"{baseRoute}/{Uri.EscapeDataString(code)}";
             var json = JsonConvert.SerializeObject(update, SerializerSettings.Default);
 
             return (new Uri(url, UriKind.Relative), json);

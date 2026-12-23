@@ -66,10 +66,23 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
     #region Get
 
     /// <inheritdoc />
+    public async Task<IEnumerable<EdgebandType>?> GetEdgebandTypes()
+    {
+        return await RequestEnumerable<EdgebandType>(new Uri(_BaseRoute, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
     public async Task<IEnumerable<EdgebandType>?> GetEdgebandTypes(int take, int skip = 0)
     {
         var url = $"{_BaseRoute}?take={take}&skip={skip}";
 
+        return await RequestEnumerable<EdgebandType>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<EdgebandType>?> GetEdgebandTypes(DateTimeOffset changedSince)
+    {
+        var url = $"{_BaseRoute}?{nameof(changedSince)}={Uri.EscapeDataString(changedSince.ToString("o", CultureInfo.InvariantCulture))}";
         return await RequestEnumerable<EdgebandType>(new Uri(url, UriKind.Relative));
     }
 
@@ -81,10 +94,25 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
     }
 
     /// <inheritdoc />
+    public async Task<IEnumerable<EdgebandTypeDetails>?> GetEdgebandTypesIncludingDetails()
+    {
+        var url = $"{_BaseRoute}?{_IncludingDetails}=true";
+
+        return await RequestEnumerable<EdgebandTypeDetails>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
     public async Task<IEnumerable<EdgebandTypeDetails>?> GetEdgebandTypesIncludingDetails(int take, int skip = 0)
     {
         var url = $"{_BaseRoute}?take={take}&skip={skip}&{_IncludingDetails}=true";
 
+        return await RequestEnumerable<EdgebandTypeDetails>(new Uri(url, UriKind.Relative));
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<EdgebandTypeDetails>?> GetEdgebandTypesIncludingDetails(DateTimeOffset changedSince)
+    {
+        var url = $"{_BaseRoute}?{_IncludingDetails}=true&{nameof(changedSince)}={Uri.EscapeDataString(changedSince.ToString("o", CultureInfo.InvariantCulture))}";
         return await RequestEnumerable<EdgebandTypeDetails>(new Uri(url, UriKind.Relative));
     }
 
@@ -210,14 +238,13 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
             return response;
         }
 
-        throw new Exception("EdgebandTypeAllocation not found for the specified parameters.");
+        throw new KeyNotFoundException("EdgebandTypeAllocation not found for the specified parameters.");
     }
 
     /// <inheritdoc />
     public async Task<IEnumerable<EdgebandTypeAllocation>> GetEdgebandTypeAllocations()
     {
-        var url = $"{_EdgebandTypeAllocations}/getall";
-        var result = await RequestEnumerable<EdgebandTypeAllocation>(new Uri(url, UriKind.Relative));
+        var result = await RequestEnumerable<EdgebandTypeAllocation>(new Uri(_EdgebandTypeAllocations, UriKind.Relative));
         return result ?? [];
     }
 
@@ -290,29 +317,10 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
     #region Update
 
     /// <inheritdoc />
-    public async Task<EdgebandType> UpdateEdgebandType(string edgebandCode, MaterialManagerUpdateEdgebandType edgebandTypeUpdate)
+    public Task<EdgebandType> UpdateEdgebandType(string edgebandCode, MaterialManagerUpdateEdgebandType edgebandTypeUpdate)
     {
-        if (edgebandTypeUpdate == null)
-        {
-            throw new ArgumentNullException(nameof(edgebandTypeUpdate));
-        }
-
-        ValidateRequiredProperties(edgebandTypeUpdate, recursive: true);
-
-        var (uri, json) = UpdateHelpers.PrepareUpdatePayload(_BaseRoute, _EdgebandCode, edgebandCode, edgebandTypeUpdate);
-
-        var content = new StringContent(json, Encoding.UTF8, "application/json");
-        var response = await PatchObject(uri, content);
-
-        var responseContent = await response.Content.ReadAsStringAsync();
-        var result = JsonConvert.DeserializeObject<EdgebandType>(responseContent, SerializerSettings.Default);
-
-        if (result != null)
-        {
-            return result;
-        }
-
-        throw new Exception($"The returned object is not of type {nameof(edgebandCode)}");
+        // The keyed multipart route applies the same typed update as the JSON route "edgebands?edgebandCode=".
+        return UpdateEdgebandType(edgebandCode, edgebandTypeUpdate, []);
     }
 
     /// <inheritdoc />
@@ -325,9 +333,8 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
 
         ValidateRequiredProperties(edgebandTypeUpdate, recursive: true);
 
-        var (uri, json) = UpdateHelpers.PrepareUpdatePayload(_BaseRoute, _EdgebandCode, edgebandCode, edgebandTypeUpdate);
+        var (uri, json) = UpdateHelpers.PrepareKeyedUpdatePayload(_BaseRoute, edgebandCode, edgebandTypeUpdate);
 
-        // reuse shared multipart logic
         return await UpdateHelpers.SendMultipartPatchAsync<EdgebandType>(request => SendRequestAsync(request), uri, json, fileReferences, nameof(edgebandTypeUpdate)).ConfigureAwait(false);
     }
 
@@ -489,7 +496,12 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
         var result = await response.Content.ReadAsStringAsync();
         var responseObject = JsonConvert.DeserializeObject<EdgebandType>(result, SerializerSettings.Default);
 
-        return responseObject ?? new EdgebandType();
+        if (responseObject != null)
+        {
+            return responseObject;
+        }
+
+        throw new Exception($"The returned object is not of type {nameof(EdgebandType)}");
     }
 
     /// <inheritdoc />
@@ -524,7 +536,12 @@ public class MaterialManagerClientMaterialEdgebands : ServiceBase, IMaterialMana
     /// <inheritdoc />
     public async Task DeleteEdgebandType(string edgebandCode)
     {
-        var url = $"{_BaseRoute}?{_EdgebandCode}={Uri.EscapeDataString(edgebandCode)}";
+        if (string.IsNullOrWhiteSpace(edgebandCode))
+        {
+            throw new ArgumentException("Edgeband code must not be null or empty.", nameof(edgebandCode));
+        }
+
+        var url = $"{_BaseRoute}/{Uri.EscapeDataString(edgebandCode)}";
 
         await DeleteObject(new Uri(url, UriKind.Relative)).ConfigureAwait(false);
     }
