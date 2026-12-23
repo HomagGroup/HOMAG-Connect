@@ -148,9 +148,12 @@ namespace HomagConnect.Base.Client
                         }
                     }
 
+                    var requestUri = GetUriWithoutQueryAndUserInfo(request?.RequestUri);
+
                     if (exception == null)
                     {
-                        var message = $"HTTP request '{request?.RequestUri}' failed with status code {response.StatusCode}{Environment.NewLine}Response:{Environment.NewLine}{response}{Environment.NewLine}Response-Body:{Environment.NewLine}{resTxt}{Environment.NewLine}Request:{Environment.NewLine}{request}";
+                        // Request and response dumps are not included: after sending, the request carries the Authorization header.
+                        var message = $"HTTP request {request?.Method} '{requestUri}' failed with status code {response.StatusCode}{Environment.NewLine}Response-Body:{Environment.NewLine}{resTxt}";
 #if NETSTANDARD2_0
                         exception = new HttpRequestException(message, problemException);
 #else
@@ -164,7 +167,7 @@ namespace HomagConnect.Base.Client
                     }
 
                     // ReSharper disable once StructuredMessageTemplateProblem
-                    logger?.LogError(exception, "Request failed: {requestUri}, {statusCode}, {responseText}", request?.RequestUri, response.StatusCode, resTxt);
+                    logger?.LogError(exception, "Request failed: {requestUri}, {statusCode}, {responseText}", requestUri, response.StatusCode, resTxt);
 
                     throw exception;
                 }
@@ -196,6 +199,24 @@ namespace HomagConnect.Base.Client
                     }
                 }
             }
+        }
+
+        private static string GetUriWithoutQueryAndUserInfo(Uri uri)
+        {
+            if (uri == null)
+            {
+                return null;
+            }
+
+            if (uri.IsAbsoluteUri)
+            {
+                return uri.GetComponents(UriComponents.SchemeAndServer | UriComponents.Path, UriFormat.UriEscaped);
+            }
+
+            var original = uri.OriginalString;
+            var end = original.IndexOfAny(['?', '#']);
+
+            return end < 0 ? original : original.Substring(0, end);
         }
 
         private static bool IsProblemDetails(JObject json, string mediaType)
